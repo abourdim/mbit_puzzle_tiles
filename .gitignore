@@ -1,0 +1,5 @@
+*.kicad_prl
+*.drc.rpt
+*-backups/
+fp-info-cache
+__pycache__/
