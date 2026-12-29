@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Puzzle lock and castellated joints for micro:bit tiles</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  body{max-width:760px;margin:0 auto;padding:24px 16px 64px;font:16px/1.6 system-ui,sans-serif;color:#14231c;background:#fff}
+  h1,h2{line-height:1.15;color:#0d3b2c}h1{font-size:34px}h2{margin-top:2em;border-bottom:2px solid #e0b04a;padding-bottom:4px}
+  table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid #cfd8d3;padding:6px 10px;text-align:left}th{background:#eef4f0}
+  code{background:#f1f3f2;padding:1px 4px;border-radius:4px}a{color:#0a6b4a}
+  @media(prefers-color-scheme:dark){body{background:#0d1a15;color:#e8efe9}h1,h2{color:#f3f1e8}th{background:#173027}th,td{border-color:#2b4a3e}code{background:#173027}a{color:#e0b04a}}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Puzzle lock and castellated joints for micro:bit
+tiles</h1>
+</header>
+<p>Dec 29, 2026</p>
+<h2 id="how-the-joint-works">How the joint works</h2>
+<p>Two tiles become one board through a joint that does two separate
+jobs. A <strong>jigsaw knob</strong> holds the tiles in position, and
+<strong>4 castellated half-holes</strong> carry the signals across the
+seam once they are soldered.</p>
+<ul>
+<li><strong>Mechanical:</strong> the knob on one tile drops into a
+matching socket on the next. It stops the tiles sliding apart or
+shifting along the seam, so the solder never has to hold them in
+place.</li>
+<li><strong>Electrical:</strong> each tile has half a plated hole on the
+seam. Two halves line up into one round pad, and a blob of solder across
+it joins the two tiles.</li>
+<li><strong>Same on every tile:</strong> every joint uses the same knob
+shape and the same 4 signals in the same order (GND, 3V, P2, GND). Any
+tile fits any other, like Lego.</li>
+</ul>
+<p>The design files are in the <a
+href="https://github.com/abourdim/mbit_puzzle_tiles">mbit_puzzle_tiles</a>
+repo. Tile A (traffic light) has a knob on its right edge. Tile B
+(servo) has a socket on its left edge and another knob on its right, so
+the chain can keep growing.</p>
+<h2 id="the-puzzle-lock">The puzzle lock</h2>
+<p>The knob is a round head on a narrow neck, cut into the board
+outline. The socket is the same shape grown by 0.15 mm on every side, so
+the knob drops in from above with a little play.</p>
+<p>Because the head is wider than the neck, the knob can’t slide out of
+the socket sideways. Pulling the tiles apart in the plane of the board
+doesn’t work either. The only way in or out is straight up and down,
+like a jigsaw piece.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Knob</th>
+<th>Socket</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Neck width</td>
+<td>6.0 mm</td>
+<td>6.3 mm</td>
+</tr>
+<tr class="even">
+<td>Head diameter</td>
+<td>8.0 mm</td>
+<td>8.3 mm</td>
+</tr>
+<tr class="odd">
+<td>Head centre from the seam</td>
+<td>5.5 mm</td>
+<td>5.5 mm</td>
+</tr>
+<tr class="even">
+<td>Reach past the seam</td>
+<td>9.5 mm</td>
+<td>9.65 mm</td>
+</tr>
+<tr class="odd">
+<td>Position on the edge</td>
+<td>centre of the joint</td>
+<td>centre of the joint</td>
+</tr>
+</tbody>
+</table>
+<p>The knob sits in the middle of the joint, with 2 half-holes above it
+and 2 below. The half-holes are 9 and 15 mm from the knob’s centre line,
+so the knob also lines the pads up: when the knob is in, every half-hole
+meets its partner.</p>
+<p><em>Drawing: the joint to scale is on the <a
+href="https://abourdim.github.io/mbit_puzzle_tiles/#joint">guide
+page</a>.</em></p>
+<p>Tile A’s knob fills tile B’s socket. Each pair of half-holes
+straddles the seam and becomes one round pad when soldered.</p>
+<h2 id="castellated-half-holes">Castellated half-holes</h2>
+<p>A castellated hole is a plated through-hole drilled right on the
+board edge. When the fab cuts the board outline through it, half of the
+plated hole stays: a small copper half-pipe on the edge, joined to a pad
+on the top and bottom copper layers.</p>
+<p>On these tiles each half-hole is a 2.2 mm copper pad around a 1.2 mm
+plated drill, with its centre exactly on the seam. Tile A keeps one half
+and tile B keeps the other. When the tiles meet, the two halves form one
+round pad that solder fills easily.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Pad</th>
+<th>Distance from the knob’s centre line</th>
+<th>Signal</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>15 mm above</td>
+<td>GND</td>
+<td>ground</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>9 mm above</td>
+<td>3V</td>
+<td>micro:bit 3.3 V, passed along for future tiles</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>9 mm below</td>
+<td>P2</td>
+<td>servo signal</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>15 mm below</td>
+<td>GND</td>
+<td>second ground, so each joint has two ground paths</td>
+</tr>
+</tbody>
+</table>
+<p>The servo’s 6 V supply never crosses a joint. It stays on tile B,
+between the battery terminal, the 470 µF capacitor and the servo header,
+so the large servo current doesn’t flow through the solder joints or the
+micro:bit.</p>
+<h2 id="assembling-a-joint">Assembling a joint</h2>
+<p>Join the tiles before soldering the tall parts (LEDs, capacitor,
+terminal), while the boards still lie flat on the table.</p>
+<ol type="1">
+<li><strong>Dry fit.</strong> Lay both tiles top side up on a flat table
+and drop the socket over the knob. The edges should touch along the
+whole seam.
+<ul>
+<li>Too tight: file the knob’s round edge lightly, then try again.</li>
+</ul></li>
+<li><strong>Hold it.</strong> Put a strip of masking tape across the
+seam on the top side, away from the half-holes, so nothing moves while
+you solder.</li>
+<li><strong>Solder the back.</strong> Turn the pair over. Heat both
+half-holes of one pair at once with the side of the iron tip, then feed
+solder until it fills the round pad and bridges the seam. Do all 4
+pads.</li>
+<li><strong>Solder the front.</strong> Remove the tape, turn the pair
+back over, and solder the same 4 pads on the top side. Two sides make
+the joint much stronger.</li>
+<li><strong>Check with a multimeter</strong> (continuity mode):
+<ul>
+<li>each pair beeps across the seam (tile A’s pad to tile B’s pad);</li>
+<li>3V does not beep to GND, and P2 does not beep to GND or 3V.</li>
+</ul></li>
+<li><strong>Then solder the parts</strong> on each tile as usual.</li>
+</ol>
+<p><em>Animation: the assembly steps are animated on the <a
+href="https://abourdim.github.io/mbit_puzzle_tiles/#assemble">guide
+page</a>.</em></p>
+<p>To take a joint apart, heat each pair and pull the solder away with
+desoldering braid. Then lift tile B straight up off the knob.</p>
+<h2 id="designing-a-new-tile-that-fits">Designing a new tile that
+fits</h2>
+<p>A new tile fits the chain if it copies the joint exactly: same knob,
+same pad positions, same signal order.</p>
+<p><strong>Rules</strong></p>
+<ul>
+<li>A socket on the left edge, a knob on the right edge if more tiles
+may follow.</li>
+<li>The knob’s centre line in the middle of the joint, with the 4
+half-holes 15 and 9 mm above and below it, in the order GND, 3V, P2, GND
+from top to bottom.</li>
+<li>Pass every signal straight through to the right edge, even the ones
+the tile doesn’t use.</li>
+<li>Keep parts and copper away from the knob area. On a socket tile the
+knob reaches 9.65 mm past the seam.</li>
+<li>Keep tracks at least 0.3 mm from the outline. Only the castellated
+pads may sit on the edge.</li>
+<li>Square corners on the seam side, so the two edges touch along their
+whole length. Round the outer corners.</li>
+</ul>
+<p><strong>In KiCad</strong></p>
+<ul>
+<li>Draw the outline on Edge.Cuts with the seam line running exactly
+through the centres of the castellated holes.</li>
+<li>Mark each edge pad as castellated (pad properties, fabrication
+property “Castellated pad”). KiCad then doesn’t flag it for touching the
+edge.</li>
+<li>In the repo, <a
+href="https://github.com/abourdim/mbit_puzzle_tiles/blob/main/gen_tiles.py">gen_tiles.py</a>
+already does this: <code>knob_edge()</code> draws a knob or a socket,
+<code>pad_fp(..., castellated=True)</code> places a half-hole, and the
+<code>JOINT</code> list holds the 4 pad positions and signals.</li>
+</ul>
+<p><strong>Ordering</strong></p>
+<ul>
+<li>Order each tile as its own design, not as a panel.</li>
+<li>Tick the <strong>castellated holes</strong> option. It costs extra
+at JLCPCB and PCBWay. Without it, the plating in the half-holes can tear
+off when the edge is cut.</li>
+<li>Keep the same board thickness for every tile, so the seam is flush
+and the solder bridges evenly.</li>
+</ul>
+<h2 id="limits-and-troubleshooting">Limits and troubleshooting</h2>
+<p>The joint is strong in the plane of the board but weak against
+bending: the knob only stops sliding, and only the solder resists
+folding the tiles along the seam. For a kit that children handle, screw
+the chain onto a backing plate or a piece of cardboard.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Knob won’t drop into the socket</td>
+<td>Rough or slightly large edge from routing</td>
+<td>File the knob’s round edge lightly</td>
+</tr>
+<tr class="even">
+<td>Gap along the seam</td>
+<td>Burr on an edge, or tape under a board</td>
+<td>Sand the burr flat, lay both tiles on a flat table</td>
+</tr>
+<tr class="odd">
+<td>Solder won’t bridge the seam</td>
+<td>Only one half-hole heated</td>
+<td>Touch both halves with the side of the tip, add more solder</td>
+</tr>
+<tr class="even">
+<td>A pair doesn’t beep across the seam</td>
+<td>Cold or cracked joint</td>
+<td>Reheat both sides until the solder flows</td>
+</tr>
+<tr class="odd">
+<td>Two neighbouring pads beep together</td>
+<td>Solder bridge between pads</td>
+<td>Remove the extra with desoldering braid</td>
+</tr>
+<tr class="even">
+<td>Joint cracks after handling</td>
+<td>Tiles were bent along the seam</td>
+<td>Resolder both sides, add a backing plate</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

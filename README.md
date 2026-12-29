@@ -8,7 +8,10 @@ castellated half-holes, to make one bigger board.
 ## Guide
 
 - **Web page:** [abourdim.github.io/mbit_puzzle_tiles](https://abourdim.github.io/mbit_puzzle_tiles/) shows an animated assembly, the joint drawn to scale, design rules and troubleshooting. Its source is [`docs/index.html`](docs/index.html).
-- **Doc:** [Puzzle lock and castellated joints for micro:bit tiles](https://claude.ai/artifact/AWEHvGLzrvpWwZLDMA5Cen) is the same guide as an editable doc.
+- **Joint guide:** how the puzzle lock and castellated half-holes work, how to solder a joint, and how to design a tile that fits.
+  - Markdown: [`JOINT_GUIDE.md`](JOINT_GUIDE.md)
+  - HTML: [abourdim.github.io/mbit_puzzle_tiles/joint-guide.html](https://abourdim.github.io/mbit_puzzle_tiles/joint-guide.html)
+  - Editable doc: [Puzzle lock and castellated joints for micro:bit tiles](https://claude.ai/artifact/AWEHvGLzrvpWwZLDMA5Cen)
 
 | Tile | What's on it | Size |
 |---|---|---|
