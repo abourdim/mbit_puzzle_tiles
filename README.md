@@ -5,6 +5,11 @@ castellated half-holes, to make one bigger board.
 
 ![top](png/top.png)
 
+## Guide
+
+- **Web page:** [abourdim.github.io/mbit_puzzle_tiles](https://abourdim.github.io/mbit_puzzle_tiles/) shows an animated assembly, the joint drawn to scale, design rules and troubleshooting. Its source is [`docs/index.html`](docs/index.html).
+- **Doc:** [Puzzle lock and castellated joints for micro:bit tiles](https://claude.ai/artifact/AWEHvGLzrvpWwZLDMA5Cen) is the same guide as an editable doc.
+
 | Tile | What's on it | Size |
 |---|---|---|
 | **A: FEU / traffic light** | 3× 5 mm LEDs (red, yellow, green) + resistors. Screws onto the micro:bit's 5 rings with M3 screws. | 52 × 50 mm |

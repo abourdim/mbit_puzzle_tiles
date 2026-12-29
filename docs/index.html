@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle-lock micro:bit tiles</title>
+<meta name="claude:search" content="A guide page for small circuit boards that lock together like jigsaw pieces and join through castellated half-holes soldered across the seam. It shows an animated assembly of a traffic-light tile and a servo tile for the micro:bit, a to-scale drawing of the joint, the pinout, design rules, troubleshooting and the MakeCode program. Dark PCB-green page with gold copper details, like an open-hardware project site.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230d3b2c'/%3E%3Cpath d='M6 8h16v9h3a4.5 4.5 0 1 1 0 6h-3v9H6z' fill='%23e0b04a'/%3E%3Cpath d='M22 8h12v24H22v-9h3a4.5 4.5 0 1 0 0-6h-3z' fill='none' stroke='%23f3f1e8' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d3b2c;--deep:#082a1f;--panel:#124a38;--line:#2b6a52;--ink:#f3f1e8;--mute:#b4cdbf;--gold:#e0b04a;--silver:#cfd5da;--red:#ff5a4e;--tileA:#1d6a4c;--tileB:#245e78}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch","IBM Plex Sans",sans-serif;line-height:1.08;margin:0 0 .5em;color:var(--ink)}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:20px}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--gold)}
+code{font:14px "IBM Plex Mono",monospace;overflow-wrap:anywhere}
+img{max-width:100%;height:auto;display:block}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.deep{background:var(--deep)}
+header{position:sticky;top:0;z-index:5;background:rgba(8,42,31,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand b{font:700 20px "Chakra Petch",sans-serif;display:block;line-height:1}
+.brand small{color:var(--mute);font-size:13px}
+nav.scroll{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+nav a{flex:none;color:var(--mute);text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px}
+nav a:hover,nav a:focus-visible{color:var(--ink);background:var(--panel)}
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.lead{font-size:18px;color:var(--ink)}
+.stage{background:var(--deep);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stage svg{width:100%;height:auto;display:block}
+.cap{font:600 17px "Chakra Petch",sans-serif;margin:2px 4px 8px;min-height:1.4em}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:0 4px 10px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:2px;transition:width .9s linear}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--gold)}
+button:focus-visible,a:focus-visible,li[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:#1b1404;border-color:var(--gold)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--panel);color:var(--mute);font:700 14px "Chakra Petch",sans-serif}
+ol.steps li b{display:block;font-weight:600}
+ol.steps li span{color:var(--mute);font-size:14.5px}
+ol.steps li[aria-current=step]{background:var(--panel);border-color:var(--gold)}
+ol.steps li[aria-current=step]::before{background:var(--gold);color:#1b1404}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.figs div{border-top:2px solid var(--gold);padding-top:10px}
+.figs b{display:block;font:700 clamp(30px,4vw,44px) "Chakra Petch",sans-serif;color:var(--gold);line-height:1.05}
+.figs span{color:var(--mute);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.sig{font:700 16px "Chakra Petch",sans-serif;color:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:var(--panel);border-radius:16px;padding:18px;border:1px solid var(--line)}
+.card ul{margin:0;padding-left:20px;color:var(--ink)}
+.card li{margin:4px 0}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.shots figure{margin:0;background:#8c8fa8;border-radius:12px;overflow:hidden}
+.shots figcaption{background:var(--deep);color:var(--mute);font-size:14px;padding:8px 12px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.rules ul{padding-left:20px;margin:0}
+.rules li{margin:6px 0}
+pre{background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;margin:0}
+pre code{font-size:14px;line-height:1.55;color:var(--ink)}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.files a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--ink)}
+.files a:hover{border-color:var(--gold)}
+.files b{display:block;color:var(--gold);font-family:"Chakra Petch",sans-serif;font-size:18px}
+.files span{color:var(--mute);font-size:14.5px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.note{color:var(--mute);font-size:14.5px}
+.warn{border-left:3px solid var(--red);padding:8px 14px;background:rgba(255,90,78,.08);border-radius:0 10px 10px 0}
+#tB,#iron,#probes{transition:transform .7s ease,opacity .4s ease}
+.fade{opacity:0;transition:opacity .4s ease}.fade.on{opacity:1}
+.tile{transition:fill .5s ease}
+svg.flip .tile{fill:#123d30}svg.flip #tB .tile{fill:#173f52}
+@media(max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr)}.rules,.files{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles,.shots{grid-template-columns:minmax(0,1fr)}nav.scroll{margin-left:0;width:100%}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){#tB,#iron,#probes,.fade,.tile,.bar i{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Puzzle tiles, back to top">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#082a1f" stroke="#2b6a52"/><path d="M6 8h16v9h3a4.5 4.5 0 1 1 0 6h-3v9H6z" fill="#e0b04a"/><path d="M22 8h12v24H22v-9h3a4.5 4.5 0 1 0 0-6h-3z" fill="none" stroke="#f3f1e8" stroke-width="1.6"/><circle cx="22" cy="12.5" r="1.6" fill="#082a1f"/><circle cx="22" cy="27.5" r="1.6" fill="#082a1f"/></svg>
+      <span><b>Puzzle tiles</b><small>for micro:bit</small></span>
+    </a>
+    <nav class="scroll" aria-label="Sections">
+      <a href="#assemble">Assemble</a><a href="#joint">The joint</a><a href="#tiles">Tiles</a><a href="#rules">New tiles</a><a href="#fix">Troubleshoot</a><a href="#code">Program</a><a href="#files">Files</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="band" id="assemble">
+  <div class="wrap hero">
+    <div>
+      <h1>Puzzle-lock tiles for micro:bit</h1>
+      <p class="lead">Small boards lock together with a jigsaw knob and join through 4 castellated half-holes soldered across the seam. Every tile uses the same joint, so any tile fits any other.</p>
+      <div class="stage">
+        <p class="cap" id="cap" aria-live="polite">Lay both tiles flat, top side up</p>
+        <div class="bar"><i id="prog"></i></div>
+        <svg id="anim" viewBox="70 40 540 400" role="img" aria-label="Animation: two tiles lock together, are taped, soldered on both sides and checked with a multimeter">
+          <g id="tB">
+            <path class="tile" d="M300 70H510V370H300V242.05H319.59A29.05 29.05 0 1 0 319.59 197.95H300Z" fill="var(--tileB)" stroke="#cfe3ee" stroke-width="1.5"/>
+            <g fill="#e0b04a" stroke="#e0b04a" stroke-width="1.2"><path d="M300 107.3A7.7 7.7 0 0 1 300 122.7Z"/><path d="M300 149.3A7.7 7.7 0 0 1 300 164.7Z"/><path d="M300 275.3A7.7 7.7 0 0 1 300 290.7Z"/><path d="M300 317.3A7.7 7.7 0 0 1 300 332.7Z"/></g>
+            <g fill="#082a1f"><path d="M300 110.8A4.2 4.2 0 0 1 300 119.2Z"/><path d="M300 152.8A4.2 4.2 0 0 1 300 161.2Z"/><path d="M300 278.8A4.2 4.2 0 0 1 300 287.2Z"/><path d="M300 320.8A4.2 4.2 0 0 1 300 329.2Z"/></g>
+            <circle cx="440" cy="225" r="24" fill="#16324a" stroke="#f3f1e8" stroke-width="1.5"/><path d="M440 201a24 24 0 0 1 0 48z" fill="#f3f1e8" opacity=".85"/>
+            <g fill="none" stroke="#e0b04a" stroke-width="2"><rect x="476" y="196" width="14" height="14"/><circle cx="483" cy="225" r="6"/><circle cx="483" cy="245" r="6"/></g>
+            <rect x="380" y="292" width="60" height="38" rx="3" fill="#2d7fb0" stroke="#f3f1e8" stroke-width="1.2"/>
+            <text x="496" y="96" text-anchor="end" fill="#f3f1e8" font-family="Chakra Petch" font-weight="700" font-size="18">Tile B</text><text x="496" y="116" text-anchor="end" fill="#b4cdbf" font-size="14">servo</text>
+          </g>
+          <g id="tA">
+            <path class="tile" d="M90 70H300V199H319.98A28 28 0 1 1 319.98 241H300V370H90Z" fill="var(--tileA)" stroke="#d8efe3" stroke-width="1.5"/>
+            <g fill="#e0b04a" stroke="#e0b04a" stroke-width="1.2"><path d="M300 107.3A7.7 7.7 0 0 0 300 122.7Z"/><path d="M300 149.3A7.7 7.7 0 0 0 300 164.7Z"/><path d="M300 275.3A7.7 7.7 0 0 0 300 290.7Z"/><path d="M300 317.3A7.7 7.7 0 0 0 300 332.7Z"/></g>
+            <g fill="#082a1f"><path d="M300 110.8A4.2 4.2 0 0 0 300 119.2Z"/><path d="M300 152.8A4.2 4.2 0 0 0 300 161.2Z"/><path d="M300 278.8A4.2 4.2 0 0 0 300 287.2Z"/><path d="M300 320.8A4.2 4.2 0 0 0 300 329.2Z"/></g>
+            <rect x="122" y="172" width="44" height="108" rx="6" fill="none" stroke="#f3f1e8" stroke-width="1.5"/>
+            <circle cx="144" cy="194" r="12" fill="#ff4b3e"/><circle cx="144" cy="226" r="12" fill="#ffc83d"/><circle cx="144" cy="258" r="12" fill="#35d07f"/>
+            <g fill="#e8d9b0"><rect x="186" y="189" width="40" height="10" rx="5"/><rect x="186" y="221" width="40" height="10" rx="5"/><rect x="186" y="253" width="40" height="10" rx="5"/></g>
+            <g fill="#f3f1e8" font-size="14" text-anchor="end" font-family="IBM Plex Sans"><text x="284" y="120">GND</text><text x="284" y="162">3V</text><text x="284" y="288">P2</text><text x="284" y="330">GND</text></g>
+            <text x="104" y="96" fill="#f3f1e8" font-family="Chakra Petch" font-weight="700" font-size="18">Tile A</text><text x="104" y="116" fill="#b4cdbf" font-size="14">traffic light</text>
+          </g>
+          <g id="tape" class="fade"><rect x="250" y="172" width="100" height="16" rx="2" fill="#f2e3a6" opacity=".8"/><text x="356" y="185" fill="#f3f1e8" font-size="13">tape</text></g>
+          <g id="solder" fill="#cfd5da"></g>
+          <g id="iron" style="opacity:0;transform:translate(303px,115px)"><polygon points="0,0 10,3 3,10" fill="#cfd5da"/><line x1="6" y1="6" x2="55" y2="55" stroke="#cfd5da" stroke-width="6" stroke-linecap="round"/><line x1="55" y1="55" x2="100" y2="100" stroke="#ff5a4e" stroke-width="15" stroke-linecap="round"/></g>
+          <g id="probes" style="opacity:0"><line x1="294" y1="0" x2="206" y2="-42" stroke="#ff5a4e" stroke-width="4" stroke-linecap="round"/><line x1="306" y1="0" x2="394" y2="-42" stroke="#111" stroke-width="4" stroke-linecap="round"/><text x="402" y="-40" fill="#7dffb0" font-family="Chakra Petch" font-weight="700" font-size="20">beep</text></g>
+          <text id="side" x="510" y="56" text-anchor="end" fill="#b4cdbf" font-size="14">Top side</text>
+        </svg>
+        <div class="ctl">
+          <button id="play" class="main" type="button">Pause</button>
+          <button id="next" type="button">Next step</button>
+          <button id="restart" type="button">Restart</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2 style="font-size:24px;margin-top:6px">Assemble a joint</h2>
+      <p class="note">Join the tiles while the boards are still flat, before the tall parts go on. Click a step to jump to it.</p>
+      <ol class="steps" id="steps">
+        <li tabindex="0"><div><b>Lay both tiles flat, top side up</b><span>On a flat table, so the seam closes along its whole length.</span></div></li>
+        <li tabindex="0"><div><b>Drop tile B's socket over tile A's knob</b><span>Too tight? File the knob's round edge lightly.</span></div></li>
+        <li tabindex="0"><div><b>Tape across the seam</b><span>Masking tape, away from the half-holes, so nothing moves.</span></div></li>
+        <li tabindex="0"><div><b>Turn the pair over</b><span>The back is soldered first.</span></div></li>
+        <li tabindex="0"><div><b>Solder the 4 pads on the back</b><span>Heat both halves with the side of the tip, then feed solder until it fills the round pad.</span></div></li>
+        <li tabindex="0"><div><b>Turn back over, remove the tape</b><span>The back joints now hold the tiles.</span></div></li>
+        <li tabindex="0"><div><b>Solder the same 4 pads on top</b><span>Two sides make the joint much stronger.</span></div></li>
+        <li tabindex="0"><div><b>Check each pair with a multimeter</b><span>Each pair beeps across the seam; 3V, P2 and GND never beep to each other.</span></div></li>
+        <li tabindex="0"><div><b>Done: solder the parts</b><span>LEDs, resistors, capacitor and terminal, as usual.</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band deep">
+  <div class="wrap figs">
+    <div><b>4</b><span>castellated half-holes per joint: GND, 3V, P2, GND</span></div>
+    <div><b>0.15 mm</b><span>play between knob and socket, all round</span></div>
+    <div><b>Ø8 mm</b><span>knob head on a 6 mm neck</span></div>
+    <div><b>±0.5 mm</b><span>slotted ring holes, so V1 and V2 micro:bits fit</span></div>
+  </div>
+</section>
+
+<section class="band" id="joint">
+  <div class="wrap two">
+    <div>
+      <h2>The knob holds the tiles, the half-holes carry the signals</h2>
+      <p>The knob is a round head on a narrow neck. The socket is the same shape grown by 0.15 mm, so the knob drops in from above with a little play. Because the head is wider than the neck, the tiles can't slide apart in the plane of the board, so the solder never holds the tiles in position.</p>
+      <p>A castellated hole is a plated hole drilled on the board edge and cut in half when the board is routed. Each tile keeps half. When the tiles meet, the two halves form one round pad (2.2 mm copper, 1.2 mm drill) that solder fills easily.</p>
+      <div class="stage" style="margin-top:18px">
+        <svg viewBox="0 0 560 330" role="img" aria-label="To-scale drawing of the joint: knob, socket and 4 half-holes with dimensions">
+          <path d="M60 20H280V138H302.83A32 32 0 1 1 302.83 186H280V310H60Z" fill="var(--tileA)" stroke="#d8efe3" stroke-width="1.5"/>
+          <path d="M280 20H460V310H280V187.2H302.39A33.2 33.2 0 1 0 302.39 136.8H280Z" fill="var(--tileB)" stroke="#cfe3ee" stroke-width="1.5"/>
+          <g fill="#e0b04a"><circle cx="280" cy="42" r="8.8"/><circle cx="280" cy="90" r="8.8"/><circle cx="280" cy="234" r="8.8"/><circle cx="280" cy="282" r="8.8"/></g>
+          <g fill="#082a1f"><circle cx="280" cy="42" r="4.8"/><circle cx="280" cy="90" r="4.8"/><circle cx="280" cy="234" r="4.8"/><circle cx="280" cy="282" r="4.8"/></g>
+          <g fill="#f3f1e8" font-size="14" text-anchor="end"><text x="264" y="47">GND</text><text x="264" y="95">3V</text><text x="264" y="239">P2</text><text x="264" y="287">GND</text></g>
+          <line x1="60" y1="162" x2="270" y2="162" stroke="#b4cdbf" stroke-dasharray="4 4" opacity=".6"/>
+          <g fill="#f3f1e8" font-size="13"><text x="368" y="150" font-weight="600">head Ø8 mm</text><text x="368" y="168">neck 6 mm</text><text x="368" y="186">socket +0.15 mm</text></g>
+          <g stroke="#e0b04a" stroke-width="1.2"><line x1="480" y1="90" x2="480" y2="162"/><line x1="474" y1="90" x2="486" y2="90"/><line x1="474" y1="162" x2="486" y2="162"/><line x1="520" y1="42" x2="520" y2="162"/><line x1="514" y1="42" x2="526" y2="42"/><line x1="514" y1="162" x2="526" y2="162"/></g>
+          <g stroke="#b4cdbf" stroke-dasharray="3 4" opacity=".5"><line x1="292" y1="90" x2="474" y2="90"/><line x1="292" y1="42" x2="514" y2="42"/><line x1="460" y1="162" x2="526" y2="162"/></g>
+          <g fill="#e0b04a" font-size="13" font-weight="600"><text x="486" y="130">9</text><text x="526" y="106">15</text></g>
+          <text x="500" y="186" fill="#b4cdbf" font-size="12" text-anchor="middle">mm, same below</text>
+          <text x="76" y="44" fill="#f3f1e8" font-family="Chakra Petch" font-weight="700" font-size="15">Tile A</text>
+          <text x="444" y="44" fill="#f3f1e8" font-family="Chakra Petch" font-weight="700" font-size="15" text-anchor="end">Tile B</text>
+        </svg>
+        <p class="note" style="margin:8px 4px 0">Drawn to scale, 8 px per mm.</p>
+      </div>
+    </div>
+    <div>
+      <h3>Pinout on every joint</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Pad</th><th>From knob centre</th><th>Signal</th><th>Used for</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>15 mm above</td><td class="sig">GND</td><td>Ground</td></tr>
+            <tr><td>2</td><td>9 mm above</td><td class="sig">3V</td><td>micro:bit 3.3 V for later tiles</td></tr>
+            <tr><td>3</td><td>9 mm below</td><td class="sig">P2</td><td>Servo signal</td></tr>
+            <tr><td>4</td><td>15 mm below</td><td class="sig">GND</td><td>Second ground path</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="warn" style="margin-top:18px">The servo's 6 V supply never crosses a joint. It stays on tile B, between the battery terminal, the 470 µF capacitor and the servo header. Never connect the battery pack to the micro:bit's 3V ring.</p>
+      <h3 style="margin-top:22px">Why two jobs</h3>
+      <p>The knob stops sliding in the plane of the board. The solder only carries current. That makes the joint strong enough for a kit, as long as the tiles aren't bent along the seam.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band deep" id="tiles">
+  <div class="wrap">
+    <h2>Two tiles: a traffic light and a servo barrier</h2>
+    <p>Tile A screws onto the micro:bit's 5 rings and drives the LEDs. Tile B locks onto tile A and moves the barrier while the light is red.</p>
+    <div class="tiles">
+      <div class="card">
+        <h3>Tile A · traffic light, 52 × 50 mm</h3>
+        <ul>
+          <li>3× 5 mm LEDs: red and green share P0, yellow on P1</li>
+          <li>220 Ω for red and yellow, 100 Ω for green</li>
+          <li>M3 screws through the micro:bit's rings, nuts on the back</li>
+          <li>Ring holes slotted ±0.5 mm for V1 and V2</li>
+          <li>No top copper under the micro:bit's edge pins</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Tile B · servo, 48 × 39 mm</h3>
+        <ul>
+          <li>Socket on the left, knob on the right for more tiles</li>
+          <li>SG90 header: brown GND, red V+, orange signal on P2</li>
+          <li>Screw terminal for its own 4×AA pack</li>
+          <li>470 µF capacitor next to the servo</li>
+          <li>3V and P2 passed through for the next tile</li>
+        </ul>
+      </div>
+    </div>
+    <div class="shots">
+      <figure><img src="img/top.png" alt="KiCad render of both tiles from the top, pulled apart: tile A with LED footprints and ring holes, tile B with terminal, capacitor and servo header" width="1100" height="600"><figcaption>Top side, tiles pulled apart</figcaption></figure>
+      <figure><img src="img/bottom.png" alt="KiCad render of both tiles from the bottom" width="1100" height="600"><figcaption>Bottom side</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="rules">
+  <div class="wrap">
+    <h2>A new tile fits if it copies the joint exactly</h2>
+    <div class="rules">
+      <div>
+        <h3>Rules</h3>
+        <ul>
+          <li>Socket on the left edge, knob on the right if more tiles may follow.</li>
+          <li>Half-holes 9 and 15 mm above and below the knob's centre line: GND, 3V, P2, GND from top to bottom.</li>
+          <li>Pass every signal through to the right edge, used or not.</li>
+          <li>Keep parts and copper clear of the knob: it reaches 9.65 mm past the seam.</li>
+          <li>Square corners on the seam side, rounded outside.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>In KiCad</h3>
+        <ul>
+          <li>The Edge.Cuts line runs exactly through the centres of the castellated holes.</li>
+          <li>Set each edge pad's fabrication property to “Castellated pad”, so DRC accepts it on the edge.</li>
+          <li>Keep tracks at least 0.3 mm from the outline.</li>
+          <li><code>gen_tiles.py</code> does it all: <code>knob_edge()</code> draws a knob or socket, <code>pad_fp(castellated=True)</code> places a half-hole.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ordering</h3>
+        <ul>
+          <li>Order each tile as its own design, not as a panel.</li>
+          <li>Tick “castellated holes”. It costs extra at JLCPCB and PCBWay; without it the plating can tear off when the edge is cut.</li>
+          <li>Use the same board thickness for every tile, so the seam is flush.</li>
+          <li>Before ordering, check the ring positions against your micro:bit.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band deep" id="fix">
+  <div class="wrap">
+    <h2>Most problems are a cold joint or a rough edge</h2>
+    <p>The joint is strong in the plane of the board but weak against bending. For a kit that children handle, screw the chain to a backing plate or cardboard.</p>
+    <table class="stack">
+      <thead><tr><th>Problem</th><th>Likely cause</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Knob won't drop in</td><td>Rough or slightly large edge from routing</td><td>File the knob's round edge lightly</td></tr>
+        <tr><td>Gap along the seam</td><td>Burr on an edge, or tape under a board</td><td>Sand the burr, lay both tiles on a flat table</td></tr>
+        <tr><td>Solder won't bridge</td><td>Only one half-hole heated</td><td>Touch both halves with the side of the tip, add solder</td></tr>
+        <tr><td>No beep across the seam</td><td>Cold or cracked joint</td><td>Reheat both sides until the solder flows</td></tr>
+        <tr><td>Two neighbouring pads beep</td><td>Solder bridge between pads</td><td>Remove the extra with desoldering braid</td></tr>
+        <tr><td>Joint cracks after handling</td><td>Tiles bent along the seam</td><td>Resolder both sides, add a backing plate</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band" id="code">
+  <div class="wrap two">
+    <div>
+      <h2>Red and green share P0</h2>
+      <p>With only the 3 ring pins, red and green are wired opposite ways on P0. HIGH lights red, LOW lights green. Set as a floating input, both are off: the two LEDs in series need about 4 V and the micro:bit gives 3.3 V.</p>
+      <p>Paste this into the JavaScript tab of MakeCode. The barrier opens on green and closes on red.</p>
+      <p class="note">If the arm moves the wrong way, swap 90 and 0.</p>
+    </div>
+    <div>
+      <div class="codehead"><h3 style="margin:0">MakeCode program</h3><button id="copy" type="button">Copy</button></div>
+      <pre><code id="src">function red() { pins.digitalWritePin(DigitalPin.P0, 1) }
+function green() { pins.digitalWritePin(DigitalPin.P0, 0) }
+function redGreenOff() {
+    pins.digitalReadPin(DigitalPin.P0)               // P0 becomes an input
+    pins.setPull(DigitalPin.P0, PinPullMode.PullNone) // floating = both off
+}
+function yellow(on: number) { pins.digitalWritePin(DigitalPin.P1, on) }
+
+basic.forever(function () {
+    yellow(0); green()                     // GREEN: barrier open
+    pins.servoWritePin(AnalogPin.P2, 90)
+    basic.pause(5000)
+    redGreenOff(); yellow(1)               // YELLOW
+    basic.pause(2000)
+    yellow(0); red()                       // RED: barrier closed
+    pins.servoWritePin(AnalogPin.P2, 0)
+    basic.pause(5000)
+})</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band deep" id="files">
+  <div class="wrap">
+    <h2>Open hardware files</h2>
+    <div class="files">
+      <a href="https://github.com/abourdim/mbit_puzzle_tiles"><b>GitHub repo</b><span>Boards, generator script, renders and README</span></a>
+      <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/tile_A_feu"><b>Tile A in KiCad 9</b><span>Traffic light board, passes DRC with 0 errors</span></a>
+      <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/tile_B_servo"><b>Tile B in KiCad 9</b><span>Servo board, passes DRC with 0 errors</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <span class="brand"><svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8h16v9h3a4.5 4.5 0 1 1 0 6h-3v9H6z" fill="#e0b04a"/><path d="M22 8h12v24H22v-9h3a4.5 4.5 0 1 0 0-6h-3z" fill="none" stroke="#f3f1e8" stroke-width="1.6"/></svg><span>Puzzle tiles for micro:bit</span></span>
+    <span>Ring positions from Kitronik's micro:bit V1.5 mechanical drawing. Gerbers not published yet.</span>
+  </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const svg = $('anim'), tB = $('tB'), tape = $('tape'), iron = $('iron'), probes = $('probes');
+  const side = $('side'), cap = $('cap'), prog = $('prog'), playBtn = $('play');
+  const items = [...$('steps').children];
+  const padY = [115, 157, 283, 325];
+  const phaseOf = [0,0,1,1,2,2,3,4,4,4,4,5,6,6,6,6,7,7,7,7,8,8];
+  const starts = [0,2,4,6,7,11,12,16,20];
+  const N = phaseOf.length;
+  const ns = 'http://www.w3.org/2000/svg';
+  const back = [], front = [];
+  for (const y of padY) {
+    const a = document.createElementNS(ns, 'circle');
+    a.setAttribute('cx', 300); a.setAttribute('cy', y); a.setAttribute('r', 9); a.setAttribute('class', 'fade');
+    const b = document.createElementNS(ns, 'circle');
+    b.setAttribute('cx', 300); b.setAttribute('cy', y); b.setAttribute('r', 12.5); b.setAttribute('opacity', '.45');
+    b.setAttribute('class', 'fade');
+    $('solder').append(a, b); back.push(a); front.push(b);
+  }
+  const clamp = i => Math.max(0, Math.min(3, i));
+  let t = 0, timer = null;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function render() {
+    const p = phaseOf[t];
+    tB.style.transform = p === 0 ? 'translateX(80px)' : 'translateX(0px)';
+    tape.classList.toggle('on', p >= 2 && p <= 4);
+    const flip = p === 3 || p === 4;
+    svg.classList.toggle('flip', flip);
+    side.textContent = flip ? 'Back side (turned over)' : 'Top side';
+    back.forEach((c, i) => c.classList.toggle('on', p > 4 || (p === 4 && t - 7 >= i)));
+    front.forEach((c, i) => c.classList.toggle('on', p > 6 || (p === 6 && t - 12 >= i)));
+    const ironOn = p === 4 || p === 6;
+    const iy = padY[clamp(p === 4 ? t - 7 : t - 12)];
+    iron.style.opacity = ironOn ? 1 : 0;
+    if (ironOn) iron.style.transform = `translate(303px, ${iy}px)`;
+    const probeOn = p === 7;
+    probes.style.opacity = probeOn ? 1 : 0;
+    probes.style.transform = `translate(0px, ${padY[clamp(t - 16)]}px)`;
+    items.forEach((li, i) => li.toggleAttribute('aria-current', false));
+    items[p].setAttribute('aria-current', 'step');
+    cap.textContent = items[p].querySelector('b').textContent;
+    prog.style.width = (100 * t / (N - 1)) + '%';
+  }
+  function play(on) {
+    clearInterval(timer); timer = null;
+    if (on) timer = setInterval(() => { t = (t + 1) % N; render(); }, 1000);
+    playBtn.textContent = on ? 'Pause' : 'Play';
+  }
+  playBtn.addEventListener('click', () => play(!timer));
+  $('next').addEventListener('click', () => { const s = starts.find(v => v > t); t = s === undefined ? 0 : s; render(); });
+  $('restart').addEventListener('click', () => { t = 0; render(); });
+  items.forEach((li, i) => {
+    const go = () => { t = starts[i]; render(); };
+    li.addEventListener('click', go);
+    li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  $('copy').addEventListener('click', async () => {
+    const btn = $('copy');
+    try { await navigator.clipboard.writeText($('src').textContent); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = 'Select and copy'; }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+  });
+  render();
+  play(!reduce);
+}
+</script>
+</body>
+</html>
