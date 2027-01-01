@@ -377,7 +377,7 @@ off when the edge is cut.</li>
 and the solder bridges evenly.</li>
 </ul>
 <h2 id="the-ladder-boards">The ladder boards</h2>
-<p>The repo also has a ladder of 6 generic boards: base, lights, servo, servo upright, screen, and joystick. They chain downwards and use the same knob and socket, but with 6 half-holes instead of 4, so <strong>ladder boards and tiles don’t fit each other</strong>.</p>
+<p>The repo also has a ladder of 7 generic boards: base, lights, servo, servo upright, screen, joystick, and buttons. They chain downwards and use the same knob and socket, but with 6 half-holes instead of 4, so <strong>ladder boards and tiles don’t fit each other</strong>.</p>
 <table>
 <thead>
 <tr>
@@ -418,6 +418,7 @@ and the solder bridges evenly.</li>
 <li><strong>Pins:</strong> each function has a small bar with three pads, P0, P1 and P2. Join the bar to one pad with a blob of solder.</li>
 <li><strong>Diode:</strong> both servo boards have a 1N5819 diode in series with the battery’s +. If the battery wires are swapped, no current flows and nothing breaks. Its stripe goes to the letter K. The two tiles have no diode.</li>
 <li><strong>Screen and joystick:</strong> their two wires (SDA and SCL, or X and Y) each have a pin bar too. By default both boards use P0 and P1, the pins of the lights, so choose one of the three.</li>
+<li><strong>Buttons:</strong> its five buttons share one pin through a voltage divider: P0 by default, or P2 next to a screen.</li>
 <li><strong>New board:</strong> <code>joint_edge()</code> in <a href="https://github.com/abourdim/mbit_puzzle_tiles/blob/main/gen_ladder.py">gen_ladder.py</a> draws this joint, and <code>jumper()</code> places the pin selector.</li>
 </ul>
 <p>Assembly and troubleshooting are the same as for the tiles. Kids can follow every step in the <a href="https://abourdim.github.io/mbit_puzzle_tiles/learn.html">3D lesson</a>.</p>

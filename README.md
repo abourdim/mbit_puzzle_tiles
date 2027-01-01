@@ -10,11 +10,11 @@ servo and micro:bit, and program it with blocks.
 Small PCBs that fit together like jigsaw pieces and are soldered across
 castellated half-holes, to make one bigger board.
 
-Two versions: a **ladder** of 6 generic boards that you can keep extending, and a compact **two-tile** version.
+Two versions: a **ladder** of 7 generic boards that you can keep extending, and a compact **two-tile** version.
 
-## The ladder: 6 generic boards
+## The ladder: 7 generic boards
 
-<img src="png/ladder_front.png" alt="The six ladder boards" width="380">
+<img src="png/ladder_front.png" alt="The seven ladder boards" width="380">
 
 Boards that chain downwards, all with the same joint, so you can keep adding boards at the bottom.
 
@@ -26,6 +26,7 @@ Boards that chain downwards, all with the same joint, so you can keep adding boa
 | `board_4_servo90/` | The same as board 3, with the servo upright (90°) | 42 × 38 mm | 1.8 g |
 | `board_5_oled/` | 0.96" OLED screen, 128 × 64, SDA and SCL by jumper | 42 × 37 mm | 1.9 g |
 | `board_6_joystick/` | Xbox 360 type analog stick: X, Y and button by jumper | 42 × 24 mm | 1.9 g |
+| `board_7_buttons/` | Five 12 × 12 mm buttons on one pin (voltage divider) | 42 × 42 mm | 3.2 g |
 
 Sizes leave out the knob. Order all boards **1.0 mm thick** with **castellated holes**.
 
@@ -43,6 +44,7 @@ to **one** pad with a blob of solder. Nothing works until you do. For the progra
 | Servo | P2 |
 | Screen, `SDA` and `SCL` (instead of the lights) | P0 and P1 |
 | Joystick, `X` and `Y` (instead of the lights) | P0 and P1 |
+| Buttons, `KEYS` (instead of red and green) | P0 |
 
 **How many boards?** As many as you like, but they share three signal pins. Two boards on the same pin do the same
 thing. Don't solder a servo to the same pin as a light. Support long ladders with a backing plate, because the seams
@@ -102,7 +104,30 @@ basic.forever(function () {        // stick left / right moves the barrier
 })
 ```
 
-Made by `gen_ladder.py`. `ladder_preview/` shows the six boards together and is not for ordering.
+**Buttons.** Board 7 has five 12 × 12 mm push buttons in a cross. They share **one** analog pin through a voltage divider: 10 kΩ from
+the pin to 3V, and each button connects the pin to GND through its own resistor. Jumper `KEYS`: P0 by default, or P2 next to a screen.
+
+| Button | Resistor (SMD 1206) | Reading, calculated | Use this range |
+|---|---|---|---|
+| Middle | none, straight to GND | 0 | 0 to 92 |
+| Up | R2 2.2 kΩ | 184 | 93 to 298 |
+| Left | R3 6.8 kΩ | 414 | 299 to 513 |
+| Right | R4 15 kΩ | 614 | 514 to 714 |
+| Down | R5 39 kΩ | 814 | 715 to 918 |
+| None | R1 10 kΩ to 3V | 1023 | 919 and up |
+
+Normal 5 % resistors are fine. Press one button at a time: two together give a lower reading that can look like another button.
+
+```javascript
+basic.forever(function () {        // up opens the barrier, down closes it
+    const key = pins.analogReadPin(AnalogPin.P0)
+    if (key > 92 && key < 299) pins.servoWritePin(AnalogPin.P2, 90)
+    if (key > 714 && key < 919) pins.servoWritePin(AnalogPin.P2, 0)
+    basic.pause(20)
+})
+```
+
+Made by `gen_ladder.py`. `ladder_preview/` shows the seven boards together and is not for ordering.
 
 ---
 

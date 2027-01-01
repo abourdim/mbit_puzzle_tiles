@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-micro:bit ladder: 6 generic boards that chain downwards (KiCad pcbnew API).
+micro:bit ladder: 7 generic boards that chain downwards (KiCad pcbnew API).
 
   board_1_base   : screws onto the micro:bit V2's 5 rings (M3)
   board_2_lights : 3x 5 mm LED, pins chosen with solder jumpers
@@ -8,6 +8,7 @@ micro:bit ladder: 6 generic boards that chain downwards (KiCad pcbnew API).
   board_4_servo90: the same with the servo upright, at 90 degrees
   board_5_oled   : 0.96 inch 128x64 SSD1306 I2C screen, SDA and SCL by jumper
   board_6_joystick: Xbox 360 analog stick, X, Y and button by jumper
+  board_7_buttons: five 12 mm buttons on ONE pin, through a voltage divider
 
 Both servo boards have a Schottky diode (1N5819) in series with the battery's +,
 so swapped battery wires do nothing instead of killing the servo and capacitor.
@@ -40,8 +41,8 @@ JOINT = [(-16.5, "GND"), (-11.0, "P0"), (-5.5, "P1"),
 BUS = [(CX + dx, net) for dx, net in JOINT]
 WIDTH = {"GND": 0.6, "3V": 0.5, "P0": 0.3, "P1": 0.3, "P2": 0.3}
 
-BASE_H, LIGHTS_H, SERVO_H, SERVO90_H, OLED_H, JOY_H = \
-    13.6, 16.0, 24.0, 38.0, 36.8, 24.2      # y of each board's bottom seam
+BASE_H, LIGHTS_H, SERVO_H, SERVO90_H, OLED_H, JOY_H, KEYS_H = \
+    13.6, 16.0, 24.0, 38.0, 36.8, 24.2, 41.5      # y of each board's bottom seam
 
 
 class Ladder(g.Builder):
@@ -573,11 +574,113 @@ def joystick(b: Ladder):
     b.text("6 JOYSTICK", CX, 18.5, 1.0, layer=BS, bold=True)
 
 
+# ============================================================ board 7: buttons
+# voltage divider: 10k from KEY to 3V, each button connects KEY to GND through its
+# resistor. Readings of a 10-bit ADC: centre 0, up 184, left 414, right 614, down 814,
+# nothing pressed 1023.
+def button(b: Ladder, ref, x, y, upright, pads):
+    """12 x 12 mm button centred on (x, y). pads: nets of its 4 pins, left/right and
+    top/bottom: (TL, TR, BL, BR). None = not used (joined to its twin inside)."""
+    k = (x - 2.5, y + 6.25) if upright else (x - 6.25, y - 2.5)
+    fp = b.footprint("Button_Switch_THT", "SW_PUSH-12mm", ref, *k, rot=90 if upright else 0,
+                     value="12x12 mm")
+    for item in list(fp.GraphicalItems()):       # neighbours sit closer than its courtyard
+        if item.GetLayer() in (pcbnew.F_CrtYd, pcbnew.F_SilkS):
+            fp.Remove(item)
+    for p in fp.Pads():
+        px, py = pcbnew.ToMM(p.GetPosition().x) - g.OX, pcbnew.ToMM(p.GetPosition().y) - g.OY
+        net = pads[(px > x) + 2 * (py > y)]
+        if net:
+            p.SetNet(b.net(net))
+
+
+def buttons(b: Ladder):
+    h = KEYS_H
+    b.joint_edge(0.0, socket=True)
+    b.edge_line((X1, 0), (X1, h))
+    b.joint_edge(h, socket=False)
+    b.edge_line((X0, h), (X0, 0))
+    up, mid, down = 7.9, 21.1, 34.3
+    button(b, "SW1", CX, up, False, (None, "K_UP", "KEY", "KEY"))
+    button(b, "SW2", 13.4, mid, True, (None, "KEY", "K_LEFT", "KEY"))
+    button(b, "SW3", CX, mid, True, ("KEY", "GND", "KEY", None))
+    button(b, "SW4", 38.6, mid, True, ("KEY", None, "KEY", "K_RIGHT"))
+    button(b, "SW5", CX, down, False, ("KEY", "KEY", "K_DOWN", None))
+    for ref, x, y, rot, val, n1, n2 in (
+            ("R1", 39.2, 9.0, 0, "10k", "KEY", "3V"), ("R2", 39.2, 5.4, 0, "2k2", "K_UP", "GND"),
+            ("R3", 10.9, 31.5, -90, "6k8", "K_LEFT", "GND"),
+            ("R4", 41.1, 31.5, -90, "15k", "K_RIGHT", "GND"),
+            ("R5", 15.6, 36.8, 180, "39k", "K_DOWN", "GND")):
+        fp = b.footprint("Resistor_SMD", "R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
+                         ref, x, y, rot=rot, value=val, model="R_1206_3216Metric")
+        b.setnet(fp, 1, n1)
+        b.setnet(fp, 2, n2)
+    b.jumper("JP1", 10.6, 4.4, ("P2", "P1", "P0"), "KEY")
+
+    # bus (B.Cu), between the buttons' pins
+    b.track([(9.5, 0), (9.5, 9.0), (7.4, 11.1), (7.4, 32.0), (9.5, 34.1), (9.5, h)], "GND", B, 0.6)
+    b.track([(15.0, 0), (15.0, 11.0), (13.4, 12.6), (13.4, 29.6), (15.0, 31.2), (15.0, h)],
+            "P0", B, 0.3)
+    b.track([(20.5, 0), (20.5, 1.8), (22.15, 3.45), (22.15, 38.7), (20.5, 40.35), (20.5, h)],
+            "P1", B, 0.3)
+    b.track([(31.5, 0), (31.5, 1.8), (29.85, 3.45), (29.85, 38.7), (31.5, 40.35), (31.5, h)],
+            "P2", B, 0.3)
+    b.track([(37.0, 0), (37.0, 10.5), (38.6, 12.1), (38.6, 29.6), (37.0, 31.2), (37.0, h)],
+            "3V", B, 0.4)
+    b.track([(42.5, 0), (42.5, 9.0), (44.6, 11.1), (44.6, 32.0), (42.5, 34.1), (42.5, h)],
+            "GND", B, 0.6)
+    # jumper
+    for net, x, y, xv in (("P0", 12.5, 7.2, 15.0), ("P1", 10.6, 7.85, 22.15),
+                          ("P2", 8.7, 8.5, 29.85)):
+        b.track([(x, 5.1), (x, y), (xv, y)], net, F)
+        b.via(xv, y, net)
+    b.track([(10.6, 3.7), (16.6, 3.7)], "KEY", F)
+    b.via(16.6, 3.7, "KEY")
+    b.track([(16.6, 3.7), (17.3, 4.4), (17.3, 13.45), (15.9, 14.85)], "KEY", B)
+    # KEY joins one side of all five buttons (F.Cu)
+    b.track([(15.9, 14.85), (15.9, 27.35)], "KEY", F)
+    b.track([(15.9, 14.85), (23.5, 14.85), (23.5, 29.0), (20.7, 31.8), (19.75, 31.8)], "KEY", F)
+    b.track([(19.75, 14.85), (19.75, 10.4), (32.25, 10.4), (33.65, 9.0), (37.65, 9.0)], "KEY", F)
+    b.track([(19.75, 31.8), (32.25, 31.8), (36.1, 27.95), (36.1, 14.85)], "KEY", F)
+    # each button to its resistor, resistors to GND
+    b.track([(32.25, 5.4), (37.65, 5.4)], "K_UP", F)
+    b.track([(40.75, 5.4), (42.5, 5.4)], "GND", F)
+    b.via(42.5, 5.4, "GND")
+    b.track([(10.9, 27.35), (10.9, 29.95)], "K_LEFT", F)
+    b.track([(10.9, 33.05), (9.5, 34.45)], "GND", F)
+    b.via(9.5, 34.45, "GND")
+    b.track([(41.1, 27.35), (41.1, 29.95)], "K_RIGHT", F)
+    b.track([(41.1, 33.05), (42.5, 34.45)], "GND", F)
+    b.via(42.5, 34.45, "GND")
+    b.track([(19.75, 36.8), (17.15, 36.8)], "K_DOWN", F)
+    b.track([(14.05, 36.8), (9.5, 36.8)], "GND", F)
+    b.via(9.5, 36.8, "GND")
+    b.track([(28.5, 14.85), (28.5, 14.2), (30.3, 12.4), (44.6, 12.4)], "GND", F)
+    b.via(44.6, 12.4, "GND")
+    b.track([(40.75, 9.0), (40.75, 10.3), (40.05, 11.0), (37.5, 11.0)], "3V", F)
+    b.via(37.5, 11.0, "3V")
+    b.track([(9.5, h), (9.5, 40.0), (10.3, 39.2), (41.7, 39.2), (42.5, 40.0), (42.5, h)],
+            "GND", F, 0.5)
+
+    for i, t in enumerate(("P2", "P1", "P0")):
+        b.text(t, 8.7 + 1.9 * i, 6.3, 0.8)
+    b.text("KEYS: P0", 10.6, 2.4, 0.9, bold=True)
+    for t, x, y, rot in (("2k2", 39.2, 3.6, 0), ("10k", 39.2, 7.2, 0), ("6k8", 8.9, 31.5, 90),
+                         ("15k", 43.1, 31.5, 90), ("39k", 15.6, 34.9, 0)):
+        b.text(t, x, y, 0.8, rot=rot)
+    b.bus_names(h - 1.9, BS, 0.8)
+    b.text("7 BUTTONS", CX, 36.0, 1.0, layer=BS, bold=True)
+    for t, x, y in (("UP", CX, up), ("LEFT", 13.4, mid), ("MID", CX, mid), ("RIGHT", 38.6, mid),
+                    ("DOWN", CX, down)):
+        b.text(t, x, y + (1.5 if t == "UP" else 0), 1.0, layer=FS, bold=True)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     for name, build in (("board_1_base", base), ("board_2_lights", lights),
                         ("board_3_servo", servo), ("board_4_servo90", servo90),
-                        ("board_5_oled", oled), ("board_6_joystick", joystick)):
+                        ("board_5_oled", oled), ("board_6_joystick", joystick),
+                        ("board_7_buttons", buttons)):
         b = Ladder().at(0)
         build(b)
         b.save(os.path.join(out, name, name + ".kicad_pcb"))
@@ -589,6 +692,7 @@ def main():
     servo90(b.at(BASE_H + LIGHTS_H + SERVO_H + 3 * gap))
     oled(b.at(BASE_H + LIGHTS_H + SERVO_H + SERVO90_H + 4 * gap))
     joystick(b.at(BASE_H + LIGHTS_H + SERVO_H + SERVO90_H + OLED_H + 5 * gap))
+    buttons(b.at(BASE_H + LIGHTS_H + SERVO_H + SERVO90_H + OLED_H + JOY_H + 6 * gap))
     path = os.path.join(out, "ladder_preview", "ladder_preview.kicad_pcb")
     b.save(path)
     with open(path, encoding="utf-8") as f:                    # taller than an A4 sheet
