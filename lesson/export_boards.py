@@ -4,7 +4,7 @@ from shapely.geometry import Polygon,Point,LineString,box
 from shapely.ops import unary_union
 K=22; OUT={}
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); root=HERE+'/../'
-H={'board_1_base':13.6,'board_2_lights':16,'board_3_servo':24,'board_4_servo90':38,'board_5_oled':36.8}
+H={'board_1_base':13.6,'board_2_lights':16,'board_3_servo':24,'board_4_servo90':38,'board_5_oled':36.8,'board_6_joystick':24.2}
 Image.MAX_IMAGE_PIXELS=None
 for n,h in H.items():
     f=f'{root}{n}/{n}.kicad_pcb'; b=pcbnew.LoadBoard(f); ps=pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(ps)

@@ -42,7 +42,7 @@ export function board(name) {
 }
 const HALF = Math.PI / 2;
 export const CONT = [9.5, 15, 20.5, 31.5, 37, 42.5], NETS = ['GND', 'P0', 'P1', 'P2', '3V', 'GND'];
-export const BH = { base: 13.6, lights: 16, servo: 24, servo90: 38, oled: 36.8 };
+export const BH = { base: 13.6, lights: 16, servo: 24, servo90: 38, oled: 36.8, joy: 24.2 };
 
 export function microbit() {
   const W = 51.6, H = 42, s = new THREE.Shape(), r = 3;
@@ -99,6 +99,11 @@ export const oled = (draw) => {                       // origin: middle of the p
   const lit = new THREE.Mesh(new THREE.PlaneGeometry(21.7, 10.9), new THREE.MeshBasicMaterial({ map: tex })); lit.position.set(0, -11.7, 5.13);
   const g = grp(mesh(new THREE.ExtrudeGeometry(s, { depth: 1.2, bevelEnabled: false }), C('#16307a'), 0, 0, 2.5), box(26.7, 19.3, 1.4, M.black, 0, -13.1, 3.7), lit, box(10.16, 2.5, 2.5, M.black), [-3.81, -1.27, 1.27, 3.81].map(x => box(.64, .64, 8, M.gold, x, 0, -2.9)));
   let was; g.userData.show = (t) => { if (t === was) return; was = t; const c = cv.getContext('2d'); c.fillStyle = '#05070c'; c.fillRect(0, 0, 512, 256); c.fillStyle = '#9fe3ff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${t.length > 5 ? 84 : 150}px monospace`; c.fillText(t, 256, 136); tex.needsUpdate = true; }; g.userData.show(''); return g;
+};
+export const joystick = () => {                          // Xbox 360 type, switch at -x, X pot at -y, Y pot at +x
+  const teal = C('#0f8f95'), legs = [[-2.52, -9.98], [0, -9.98], [2.52, -9.98], [9.98, -2.52], [9.98, 0], [9.98, 2.52], [-7.94, 3.21], [-7.94, -3.21], [-12.72, 3.21], [-12.72, -3.21], [-6.65, 7.71], [6.65, 7.71], [-6.65, -7.71], [6.65, -7.71]].map(([x, y]) => box(.7, .7, 3, M.steel, x, y, -2.6));
+  const g = grp(box(15.4, 16.4, 10.4, C('#b9bdc2', { metalness: .6, roughness: .4 }), 0, 0, .4), box(13, 13, .6, M.black, 0, 0, 10.8), box(3, 11, 10.6, teal, 9.2, 0, .4), box(11, 3, 10.6, teal, 0, -9.7, .4), box(5.8, 7.6, 5, M.black, -10.6, 0, .4), legs);
+  const cap = cyl(8.6, 3, M.dark, 0, 0, 12), dish = cyl(6.6, .3, M.black, 0, 0, 14.9), st = grp(cyl(2.1, 9, M.black, 0, 0, 3), cyl(4, 3, M.dark, 0, 0, 9.4), cap, dish); st.position.z = 5.5; g.add(st); g.userData.stick = st; return g;
 };
 export const battery = () => { const g = grp(box(58, 62, 14, M.black)); for (let i = 0; i < 4; i++) { const b = cyl(6.9, 46, M.orange); b.geometry.rotateX(HALF); b.position.set(-21.6 + i * 14.4, 0, 11); const b2 = cyl(6.95, 12, M.black); b2.geometry.rotateX(HALF); b2.position.set(-21.6 + i * 14.4, (i % 2 ? 1 : -1) * 17, 11); const tip = cyl(2.4, 2, M.steel); tip.geometry.rotateX(HALF); tip.position.set(-21.6 + i * 14.4, (i % 2 ? -1 : 1) * 24, 11); g.add(b, b2, tip); } return g; };
 export const iron = () => { const g = grp(cyl(.25, 12, M.steel, 0, 0, 0, 1.3), cyl(1.9, 22, M.steel, 0, 0, 12), cyl(4.2, 5, M.black, 0, 0, 31, 4.2), cyl(4.4, 44, C('#ffd400'), 0, 0, 36, 5), cyl(1.6, 30, M.black, 0, 0, 80)); const o = new THREE.Group(); o.add(g); g.scale.setScalar(.5); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(.55, -.5, .67).normalize()); return o; };

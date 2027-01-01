@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-micro:bit ladder: 5 generic boards that chain downwards (KiCad pcbnew API).
+micro:bit ladder: 6 generic boards that chain downwards (KiCad pcbnew API).
 
   board_1_base   : screws onto the micro:bit V2's 5 rings (M3)
   board_2_lights : 3x 5 mm LED, pins chosen with solder jumpers
   board_3_servo  : SG90 screwed into a cut-out, own 6 V terminal, pin by jumper
   board_4_servo90: the same with the servo upright, at 90 degrees
   board_5_oled   : 0.96 inch 128x64 SSD1306 I2C screen, SDA and SCL by jumper
+  board_6_joystick: Xbox 360 analog stick, X, Y and button by jumper
 
 Both servo boards have a Schottky diode (1N5819) in series with the battery's +,
 so swapped battery wires do nothing instead of killing the servo and capacitor.
@@ -39,7 +40,8 @@ JOINT = [(-16.5, "GND"), (-11.0, "P0"), (-5.5, "P1"),
 BUS = [(CX + dx, net) for dx, net in JOINT]
 WIDTH = {"GND": 0.6, "3V": 0.5, "P0": 0.3, "P1": 0.3, "P2": 0.3}
 
-BASE_H, LIGHTS_H, SERVO_H, SERVO90_H, OLED_H = 13.6, 16.0, 24.0, 38.0, 36.8      # y of each board's bottom seam
+BASE_H, LIGHTS_H, SERVO_H, SERVO90_H, OLED_H, JOY_H = \
+    13.6, 16.0, 24.0, 38.0, 36.8, 24.2      # y of each board's bottom seam
 
 
 class Ladder(g.Builder):
@@ -65,9 +67,9 @@ class Ladder(g.Builder):
             self.pad_fp(f"J{self.count}0{i + 1}", x, y, net, g.CAST_PAD, g.CAST_DRILL,
                         castellated=True)
 
-    def jumper(self, ref, x, y, nets, common):
+    def jumper(self, ref, x, y, nets, common, flip=False):
         """Pin selector: a common bar on top, one pad per pin below it.
-        One blob of solder joins the bar to the chosen pin."""
+        One blob of solder joins the bar to the chosen pin. flip: bar at the bottom."""
         fp = pcbnew.FOOTPRINT(self.board)
         fp.SetReference(ref)
         fp.SetValue("pin select")
@@ -76,8 +78,9 @@ class Ladder(g.Builder):
         fp.SetAttributes(pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES
                          | pcbnew.FP_ALLOW_SOLDERMASK_BRIDGES)
         fp.SetPosition(g.P(x, y))
-        pads = [("C", 0.0, -0.7, 5.2, 1.0, common)]
-        pads += [(str(i + 1), (i - 1) * 1.9, 0.7, 1.4, 1.2, n) for i, n in enumerate(nets)]
+        k = -1 if flip else 1
+        pads = [("C", 0.0, -0.7 * k, 5.2, 1.0, common)]
+        pads += [(str(i + 1), (i - 1) * 1.9, 0.7 * k, 1.4, 1.2, n) for i, n in enumerate(nets)]
         for num, px, py, w, h, net in pads:
             pad = pcbnew.PAD(fp)
             pad.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
@@ -458,11 +461,123 @@ def oled(b: Ladder):
     b.text("5 OLED 128x64", CX, 32.0, 1.0, layer=BS, bold=True)
 
 
+# =========================================================== board 6: joystick
+JOY_MODEL = "${KIPRJMOD}/../3dmodels/joystick_xbox360.step"
+
+
+def joystick_fp(b: Ladder, ref, x, y, nets):
+    """Xbox 360 type stick (ALPS RKJXP1224 and copies, also SparkFun COM-09032),
+    push switch on the left, X potentiometer at the bottom, Y at the right.
+    The two published footprints differ by up to 0.6 mm: holes are at the middle
+    of both and a little larger, with a slot for the inner switch pins."""
+    fp = pcbnew.FOOTPRINT(b.board)
+    fp.SetReference(ref)
+    fp.SetValue("Xbox 360 joystick")
+    fp.Reference().SetVisible(False)
+    fp.Value().SetVisible(False)
+    fp.SetPosition(g.P(x, y))
+    fp.SetAttributes(pcbnew.FP_THROUGH_HOLE)
+    for i, (px, py, d, slot, size, net) in enumerate((
+            (-2.52, 9.98, 1.1, 0, 1.7, "3V"), (0.0, 9.98, 1.1, 0, 1.7, "X"),
+            (2.52, 9.98, 1.1, 0, 1.7, "GND"),
+            (9.98, -2.52, 1.1, 0, 1.7, "GND"), (9.98, 0.0, 1.1, 0, 1.7, "Y"),
+            (9.98, 2.52, 1.1, 0, 1.7, "3V"),
+            (-7.94, 3.21, 1.2, 0.5, 1.9, "SW"), (-12.72, 3.21, 1.3, 0, 1.9, "GND"),
+            (-7.94, -3.21, 1.2, 0.5, 1.9, ""), (-12.72, -3.21, 1.3, 0, 1.9, ""),
+            (-6.65, -7.71, 1.6, 0, 2.4, ""), (6.65, -7.71, 1.6, 0, 2.4, ""),
+            (-6.65, 7.71, 1.6, 0, 2.4, ""), (6.65, 7.71, 1.6, 0, 2.4, ""))):
+        pad = pcbnew.PAD(fp)
+        pad.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+        pad.SetShape(pcbnew.PAD_SHAPE_OVAL if slot else pcbnew.PAD_SHAPE_CIRCLE)
+        pad.SetSize(VECTOR2I(FromMM(size + slot), FromMM(size)))
+        if slot:
+            pad.SetDrillShape(pcbnew.PAD_DRILL_SHAPE_OBLONG)
+        pad.SetDrillSize(VECTOR2I(FromMM(d + slot), FromMM(d)))
+        pad.SetLayerSet(pad.PTHMask())
+        pad.SetNumber(str(i + 1))
+        fp.Add(pad)
+        pad.SetPosition(g.P(x + px, y + py))
+        if hasattr(pad, "SetPos0"):
+            pad.SetPos0(VECTOR2I(FromMM(px), FromMM(py)))
+        if net:
+            pad.SetNet(b.net(net))
+    b.set_model(fp, JOY_MODEL)
+    b.board.Add(fp)
+
+
+def joystick(b: Ladder):
+    h, cy = JOY_H, 12.0
+    b.joint_edge(0.0, socket=True)
+    b.edge_line((X1, 0), (X1, h))
+    b.joint_edge(h, socket=False)
+    b.edge_line((X0, h), (X0, 0))
+    joystick_fp(b, "JS1", CX, cy, None)
+    b.jumper("JP1", 8.6, 5.0, ("P2", "P1", "P0"), "SW")
+    b.jumper("JP2", 41.5, 5.0, ("P2", "P1", "P0"), "Y")
+    b.jumper("JP3", 8.6, 18.6, ("P2", "P1", "P0"), "X", flip=True)
+
+    # bus (B.Cu), around the stick's pins
+    b.track([(9.5, 0), (9.5, h)], "GND", B, 0.6)
+    b.track([(15.0, 0), (15.0, h)], "P0", B, 0.3)
+    b.track([(20.5, 0), (20.5, 1.6), (22.2, 3.3), (22.2, 20.7), (20.5, 22.4), (20.5, h)],
+            "P1", B, 0.3)
+    b.track([(31.5, 0), (31.5, 1.6), (29.8, 3.3), (29.8, 20.7), (31.5, 22.4), (31.5, h)],
+            "P2", B, 0.3)
+    b.track([(37.0, 0), (37.0, 7.0), (38.2, 8.2), (38.2, 15.8), (37.0, 17.0), (37.0, h)],
+            "3V", B, 0.4)
+    b.track([(42.5, 0), (42.5, h)], "GND", B, 0.6)
+    # pins to the two jumpers on the left
+    b.track([(6.7, 5.7), (6.7, 17.9)], "P2", F)
+    b.track([(6.7, 11.6), (29.8, 11.6)], "P2", F)
+    b.via(29.8, 11.6, "P2")
+    for y0, yp, y1 in ((5.7, 10.95, 10.3), (17.9, 12.25, 12.9)):
+        b.track([(8.6, y0), (8.6, yp), (22.2, yp)], "P1", F)
+        b.via(22.2, yp, "P1")
+        b.track([(10.5, y0), (10.5, y1), (15.0, y1)], "P0", F)
+        b.via(15.0, y1, "P0")
+    # and to the one on the right, below the socket
+    b.via(29.8, 6.75, "P2")
+    b.track([(29.8, 6.75), (39.6, 6.75), (39.6, 5.7)], "P2", F)
+    b.via(22.2, 7.4, "P1")
+    b.track([(22.2, 7.4), (41.5, 7.4), (41.5, 5.7)], "P1", F)
+    b.via(15.0, 7.0, "P0")
+    b.track([(15.0, 7.0), (19.0, 7.0), (20.05, 8.05), (43.4, 8.05), (43.4, 5.7)], "P0", F)
+    # stick -> jumper bars
+    b.track([(35.98, cy), (44.8, cy), (45.7, 11.1), (45.7, 5.4), (44.6, 4.3), (41.5, 4.3)],
+            "Y", F)
+    b.track([(8.6, 19.3), (11.2, 19.3), (13.5, 21.6), (21.9, 21.6), (22.3, 22.0), (22.3, 22.75),
+             (22.75, 23.2), (25.6, 23.2), (26.0, 22.8), (26.0, 21.98)], "X", F)
+    b.track([(18.06, 15.21), (16.9, 14.05), (16.2, 13.35), (16.2, 4.3)], "SW", B)
+    b.via(16.2, 4.3, "SW")
+    b.track([(16.2, 4.3), (8.6, 4.3)], "SW", F)
+    # power
+    b.track([(35.98, 14.52), (38.2, 14.52)], "3V", B, 0.4)
+    b.via(37.0, 18.0, "3V")
+    b.track([(37.0, 18.0), (36.5, 17.5), (24.3, 17.5), (23.48, 18.32), (23.48, 21.98)],
+            "3V", F, 0.4)
+    b.track([(35.98, 9.48), (42.5, 9.48)], "GND", F, 0.4)
+    b.via(42.5, 9.48, "GND")
+    b.track([(28.52, 21.98), (42.5, 21.98)], "GND", F, 0.4)
+    b.via(42.5, 21.98, "GND")
+    b.track([(13.28, 15.21), (9.5, 15.21)], "GND", B, 0.4)
+    b.track([(13.28, 15.21), (14.67, 16.6), (42.5, 16.6)], "GND", F, 0.4)
+    b.via(42.5, 16.6, "GND")
+
+    for cx, y in ((8.6, 6.95), (41.5, 6.95), (8.6, 16.65)):
+        for i, t in enumerate(("P2", "P1", "P0")):
+            b.text(t, cx + (i - 1) * 1.9, y, 0.8)
+    b.text("BTN", 8.6, 2.9, 0.9, bold=True)
+    b.text("Y: P1", 41.5, 2.9, 0.9, bold=True)
+    b.text("X: P0", 8.6, 20.8, 0.9, bold=True)
+    b.bus_names(h - 1.9, BS, 0.8)
+    b.text("6 JOYSTICK", CX, 18.5, 1.0, layer=BS, bold=True)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     for name, build in (("board_1_base", base), ("board_2_lights", lights),
                         ("board_3_servo", servo), ("board_4_servo90", servo90),
-                        ("board_5_oled", oled)):
+                        ("board_5_oled", oled), ("board_6_joystick", joystick)):
         b = Ladder().at(0)
         build(b)
         b.save(os.path.join(out, name, name + ".kicad_pcb"))
@@ -473,7 +588,13 @@ def main():
     servo(b.at(BASE_H + LIGHTS_H + 2 * gap))
     servo90(b.at(BASE_H + LIGHTS_H + SERVO_H + 3 * gap))
     oled(b.at(BASE_H + LIGHTS_H + SERVO_H + SERVO90_H + 4 * gap))
-    b.save(os.path.join(out, "ladder_preview", "ladder_preview.kicad_pcb"))
+    joystick(b.at(BASE_H + LIGHTS_H + SERVO_H + SERVO90_H + OLED_H + 5 * gap))
+    path = os.path.join(out, "ladder_preview", "ladder_preview.kicad_pcb")
+    b.save(path)
+    with open(path, encoding="utf-8") as f:                    # taller than an A4 sheet
+        text = f.read().replace('(paper "A4")', '(paper "A3" portrait)', 1)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
 
 
 if __name__ == "__main__":

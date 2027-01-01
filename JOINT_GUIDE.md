@@ -98,7 +98,7 @@ A new tile fits the chain if it copies the joint exactly: same knob, same pad po
 
 ## The ladder boards
 
-The repo also has a ladder of 5 generic boards: base, lights, servo, servo upright, and screen. They chain downwards and use the same knob and socket, but with 6 half-holes instead of 4, so **ladder boards and tiles don’t fit each other**.
+The repo also has a ladder of 6 generic boards: base, lights, servo, servo upright, screen, and joystick. They chain downwards and use the same knob and socket, but with 6 half-holes instead of 4, so **ladder boards and tiles don’t fit each other**.
 
 | | Two tiles | Ladder |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ The repo also has a ladder of 5 generic boards: base, lights, servo, servo uprig
 
 - **Pins:** each function has a small bar with three pads, P0, P1 and P2. Join the bar to one pad with a blob of solder.
 - **Diode:** both servo boards have a 1N5819 diode in series with the battery’s +. If the battery wires are swapped, no current flows and nothing breaks. Its stripe goes to the letter K. The two tiles have no diode.
-- **Screen:** its SDA and SCL wires each have a pin bar too. By default they use P0 and P1, the pins of the lights.
+- **Screen and joystick:** their two wires (SDA and SCL, or X and Y) each have a pin bar too. By default both boards use P0 and P1, the pins of the lights, so choose one of the three.
 - **New board:** `joint_edge()` in [gen\_ladder.py](https://github.com/abourdim/mbit_puzzle_tiles/blob/main/gen_ladder.py) draws this joint, and `jumper()` places the pin selector.
 
 Assembly and troubleshooting are the same as for the tiles. Kids can follow every step in the [3D lesson](https://abourdim.github.io/mbit_puzzle_tiles/learn.html).

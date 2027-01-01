@@ -10,11 +10,11 @@ servo and micro:bit, and program it with blocks.
 Small PCBs that fit together like jigsaw pieces and are soldered across
 castellated half-holes, to make one bigger board.
 
-Two versions: a **ladder** of 5 generic boards that you can keep extending, and a compact **two-tile** version.
+Two versions: a **ladder** of 6 generic boards that you can keep extending, and a compact **two-tile** version.
 
-## The ladder: 5 generic boards
+## The ladder: 6 generic boards
 
-![The five ladder boards](png/ladder_front.png)
+<img src="png/ladder_front.png" alt="The six ladder boards" width="380">
 
 Boards that chain downwards, all with the same joint, so you can keep adding boards at the bottom.
 
@@ -25,6 +25,7 @@ Boards that chain downwards, all with the same joint, so you can keep adding boa
 | `board_3_servo/` | SG90 in a cut-out, servo plug, its own 6 V terminal | 42 × 24 mm | 1.3 g |
 | `board_4_servo90/` | The same as board 3, with the servo upright (90°) | 42 × 38 mm | 1.8 g |
 | `board_5_oled/` | 0.96" OLED screen, 128 × 64, SDA and SCL by jumper | 42 × 37 mm | 1.9 g |
+| `board_6_joystick/` | Xbox 360 type analog stick: X, Y and button by jumper | 42 × 24 mm | 1.9 g |
 
 Sizes leave out the knob. Order all boards **1.0 mm thick** with **castellated holes**.
 
@@ -41,6 +42,7 @@ to **one** pad with a blob of solder. Nothing works until you do. For the progra
 | Lights, `Y` | P1 |
 | Servo | P2 |
 | Screen, `SDA` and `SCL` (instead of the lights) | P0 and P1 |
+| Joystick, `X` and `Y` (instead of the lights) | P0 and P1 |
 
 **How many boards?** As many as you like, but they share three signal pins. Two boards on the same pin do the same
 thing. Don't solder a servo to the same pin as a light. Support long ladders with a backing plate, because the seams
@@ -83,7 +85,24 @@ basic.forever(function () {
 })
 ```
 
-Made by `gen_ladder.py`. `ladder_preview/` shows the five boards together and is not for ordering.
+**Joystick.** Board 6 takes a bare Xbox 360 type analog stick (ALPS RKJXP1224 and its copies, 10 kΩ), soldered straight on the board, with
+the push switch on the left and the potentiometers on the right and at the bottom. A thumb cap is sold separately. Sticks for PS4 and
+Xbox One (ALPS RKJXV) are smaller and **don't fit**.
+
+- `X` goes to P0 and `Y` to P1 by default, powered from 3V. Lights, screen and joystick all use P0 and P1: choose one of them per ladder.
+- The button (`BTN`) pulls its pin to GND. Its jumper is open by default. If you use it, set that pin's pull to *up*.
+- The holes fit both published footprints, [SparkFun's](https://github.com/sparkfun/SparkFun-KiCad-Libraries) and
+  [the Xbox 360 stick adapter's](https://github.com/Magommo/Xbox-360-Controller-Thumbstick-Adapter). Print the board 1:1 and try your stick
+  on the paper before ordering.
+
+```javascript
+basic.forever(function () {        // stick left / right moves the barrier
+    pins.servoWritePin(AnalogPin.P2, Math.map(pins.analogReadPin(AnalogPin.P0), 0, 1023, 0, 90))
+    basic.pause(20)
+})
+```
+
+Made by `gen_ladder.py`. `ladder_preview/` shows the six boards together and is not for ordering.
 
 ---
 
@@ -221,7 +240,7 @@ The screws and nuts weigh more than both boards, so they matter most. Calculated
 | `tile_A_feu/` | Tile A board |
 | `tile_B_servo/` | Tile B board |
 | `lesson/` | Source of the 3D lesson; `build.py` writes `docs/learn.html` |
-| `3dmodels/` | Simplified micro:bit V2, M3 screw + nut, SG90 servo and OLED 3D models, and the scripts that make them |
+| `3dmodels/` | Simplified micro:bit V2, M3 screw + nut, SG90 servo, OLED and joystick 3D models, and the scripts that make them |
 | `preview/` | Both tiles side by side (preview only, not for ordering) |
 | `png/` | Rendered previews |
 
