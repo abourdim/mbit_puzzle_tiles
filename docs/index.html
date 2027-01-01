@@ -114,35 +114,38 @@ svg.flip .tile{fill:#123d30}svg.flip #tB .tile{fill:#173f52}
   <div class="wrap hero">
     <div>
       <h1>Puzzle-lock tiles for micro:bit</h1>
-      <p class="lead">Small boards lock together with a jigsaw knob and join through 4 castellated half-holes soldered across the seam. Every tile uses the same joint, so any tile fits any other.</p>
+      <p class="lead">Small boards lock together with a jigsaw knob and join through 4 castellated half-holes soldered across the seam. Every tile uses the same joint, so more tiles can follow.</p>
       <div class="stage">
         <p class="cap" id="cap" aria-live="polite">Lay both tiles flat, top side up</p>
         <div class="bar"><i id="prog"></i></div>
-        <svg id="anim" viewBox="70 40 540 400" role="img" aria-label="Animation: two tiles lock together, are taped, soldered on both sides and checked with a multimeter">
+        <svg id="anim" viewBox="-155 5 655 375" role="img" aria-label="Animation: two tiles lock together, are taped, soldered on both sides and checked with a multimeter">
           <g id="tB">
-            <path class="tile" d="M300 70H510V370H300V242.05H319.59A29.05 29.05 0 1 0 319.59 197.95H300Z" fill="var(--tileB)" stroke="#cfe3ee" stroke-width="1.5"/>
-            <g fill="#e0b04a" stroke="#e0b04a" stroke-width="1.2"><path d="M300 107.3A7.7 7.7 0 0 1 300 122.7Z"/><path d="M300 149.3A7.7 7.7 0 0 1 300 164.7Z"/><path d="M300 275.3A7.7 7.7 0 0 1 300 290.7Z"/><path d="M300 317.3A7.7 7.7 0 0 1 300 332.7Z"/></g>
-            <g fill="#082a1f"><path d="M300 110.8A4.2 4.2 0 0 1 300 119.2Z"/><path d="M300 152.8A4.2 4.2 0 0 1 300 161.2Z"/><path d="M300 278.8A4.2 4.2 0 0 1 300 287.2Z"/><path d="M300 320.8A4.2 4.2 0 0 1 300 329.2Z"/></g>
-            <circle cx="440" cy="225" r="24" fill="#16324a" stroke="#f3f1e8" stroke-width="1.5"/><path d="M440 201a24 24 0 0 1 0 48z" fill="#f3f1e8" opacity=".85"/>
-            <g fill="none" stroke="#e0b04a" stroke-width="2"><rect x="476" y="196" width="14" height="14"/><circle cx="483" cy="225" r="6"/><circle cx="483" cy="245" r="6"/></g>
-            <rect x="380" y="292" width="60" height="38" rx="3" fill="#2d7fb0" stroke="#f3f1e8" stroke-width="1.2"/>
-            <text x="496" y="96" text-anchor="end" fill="#f3f1e8" font-family="Chakra Petch" font-weight="700" font-size="18">Tile B</text><text x="496" y="116" text-anchor="end" fill="#b4cdbf" font-size="14">servo</text>
+            <path class="tile" d="M-45.6 132.7H300V200.65H283.08A26.55 26.55 0 1 0 283.08 239.35H300V306.4H-45.6A18 18 0 0 1 -63.6 288.4V150.7A18 18 0 0 1 -45.6 132.7Z" fill="var(--tileB)" stroke="#cfe3ee" stroke-width="1.5"/>
+            <g fill="#e0b04a"><path d="M300 142.6A9.9 9.9 0 0 0 300 162.4Z"/><path d="M300 169.6A9.9 9.9 0 0 0 300 189.4Z"/><path d="M300 250.6A9.9 9.9 0 0 0 300 270.4Z"/><path d="M300 277.6A9.9 9.9 0 0 0 300 297.4Z"/></g>
+            <g fill="#082a1f"><path d="M300 147.1A5.4 5.4 0 0 0 300 157.9Z"/><path d="M300 174.1A5.4 5.4 0 0 0 300 184.9Z"/><path d="M300 255.1A5.4 5.4 0 0 0 300 265.9Z"/><path d="M300 282.1A5.4 5.4 0 0 0 300 292.9Z"/></g>
+            <circle cx="259.5" cy="163.3" r="27" fill="#16324a" stroke="#f3f1e8" stroke-width="1.5"/><path d="M259.5 136.3a27 27 0 0 1 0 54z" fill="#f3f1e8" opacity=".85"/>
+            <g fill="none" stroke="#e0b04a" stroke-width="2"><rect x="164" y="284.1" width="15" height="15"/><circle cx="194.3" cy="291.6" r="7"/><circle cx="217.2" cy="291.6" r="7"/></g>
+            <rect x="238.4" y="246" width="50.7" height="56.5" rx="3" fill="#2d7fb0" stroke="#f3f1e8" stroke-width="1.2"/>
+            <g fill="#082a1f" stroke="#cfe3ee" stroke-width="1.5"><rect x="-21.8" y="163.3" width="211.5" height="113.4" rx="5"/><rect x="-54.6" y="210" width="25.2" height="20" rx="10"/><rect x="197.4" y="210" width="25.2" height="20" rx="10"/></g>
+            <text x="84" y="226" text-anchor="middle" fill="#b4cdbf" font-size="18">servo goes here</text>
+            <text x="118" y="336" text-anchor="middle" fill="#f3f1e8" font-family="Chakra Petch" font-weight="700" font-size="24">Tile B</text><text x="118" y="358" text-anchor="middle" fill="#b4cdbf" font-size="18">servo</text>
           </g>
           <g id="tA">
-            <path class="tile" d="M90 70H300V199H319.98A28 28 0 1 1 319.98 241H300V370H90Z" fill="var(--tileA)" stroke="#d8efe3" stroke-width="1.5"/>
-            <g fill="#e0b04a" stroke="#e0b04a" stroke-width="1.2"><path d="M300 107.3A7.7 7.7 0 0 0 300 122.7Z"/><path d="M300 149.3A7.7 7.7 0 0 0 300 164.7Z"/><path d="M300 275.3A7.7 7.7 0 0 0 300 290.7Z"/><path d="M300 317.3A7.7 7.7 0 0 0 300 332.7Z"/></g>
-            <g fill="#082a1f"><path d="M300 110.8A4.2 4.2 0 0 0 300 119.2Z"/><path d="M300 152.8A4.2 4.2 0 0 0 300 161.2Z"/><path d="M300 278.8A4.2 4.2 0 0 0 300 287.2Z"/><path d="M300 320.8A4.2 4.2 0 0 0 300 329.2Z"/></g>
-            <rect x="122" y="172" width="44" height="108" rx="6" fill="none" stroke="#f3f1e8" stroke-width="1.5"/>
-            <circle cx="144" cy="194" r="12" fill="#ff4b3e"/><circle cx="144" cy="226" r="12" fill="#ffc83d"/><circle cx="144" cy="258" r="12" fill="#35d07f"/>
-            <g fill="#e8d9b0"><rect x="186" y="189" width="40" height="10" rx="5"/><rect x="186" y="221" width="40" height="10" rx="5"/><rect x="186" y="253" width="40" height="10" rx="5"/></g>
-            <g fill="#f3f1e8" font-size="14" text-anchor="end" font-family="IBM Plex Sans"><text x="284" y="120">GND</text><text x="284" y="162">3V</text><text x="284" y="288">P2</text><text x="284" y="330">GND</text></g>
-            <text x="104" y="96" fill="#f3f1e8" font-family="Chakra Petch" font-weight="700" font-size="18">Tile A</text><text x="104" y="116" fill="#b4cdbf" font-size="14">traffic light</text>
+            <path class="tile" d="M-12.3 46.3H20.1A7.2 7.2 0 0 1 27.3 53.5V83.2A11.7 11.7 0 0 0 39.0 94.9H49.8A11.7 11.7 0 0 0 61.5 83.2V53.5A7.2 7.2 0 0 1 68.7 46.3H111.9A7.2 7.2 0 0 1 119.1 53.5V83.2A11.7 11.7 0 0 0 130.8 94.9H152.4A11.7 11.7 0 0 0 164.1 83.2V53.5A7.2 7.2 0 0 1 171.3 46.3H214.5A7.2 7.2 0 0 1 221.7 53.5V83.2A11.7 11.7 0 0 0 233.4 94.9H255.0A11.7 11.7 0 0 0 266.7 83.2V53.5A7.2 7.2 0 0 1 273.9 46.3H319.8A7.2 7.2 0 0 1 327.0 53.5V54.4A7.2 7.2 0 0 0 334.2 61.6H350.4A7.2 7.2 0 0 0 357.6 54.4V53.5A7.2 7.2 0 0 1 364.8 46.3H408.9A18 18 0 0 1 426.9 64.3V202H444.36A25.2 25.2 0 1 1 444.36 238H426.9V306.4H300V238H282.54A25.2 25.2 0 1 1 282.54 202H300V129.1A9 9 0 0 0 291 120.1H-12.3A18 18 0 0 1 -30.3 102.1V64.3A18 18 0 0 1 -12.3 46.3Z" fill="var(--tileA)" stroke="#d8efe3" stroke-width="1.5"/>
+            <rect x="-24.8" y="48.9" width="46.8" height="39.6" rx="19.8" fill="#e0b04a"/><rect x="-20.3" y="54.3" width="37.8" height="28.8" rx="14.4" fill="#082a1f"/><rect x="66.6" y="48.9" width="46.8" height="39.6" rx="19.8" fill="#e0b04a"/><rect x="71.1" y="54.3" width="37.8" height="28.8" rx="14.4" fill="#082a1f"/><rect x="169.5" y="48.9" width="46.8" height="39.6" rx="19.8" fill="#e0b04a"/><rect x="174.0" y="54.3" width="37.8" height="28.8" rx="14.4" fill="#082a1f"/><rect x="272.4" y="48.9" width="46.8" height="39.6" rx="19.8" fill="#e0b04a"/><rect x="276.9" y="54.3" width="37.8" height="28.8" rx="14.4" fill="#082a1f"/><rect x="363.8" y="48.9" width="46.8" height="39.6" rx="19.8" fill="#e0b04a"/><rect x="368.3" y="54.3" width="37.8" height="28.8" rx="14.4" fill="#082a1f"/>
+            <g fill="#e0b04a"><path d="M300 142.6A9.9 9.9 0 0 1 300 162.4Z"/><path d="M300 169.6A9.9 9.9 0 0 1 300 189.4Z"/><path d="M300 250.6A9.9 9.9 0 0 1 300 270.4Z"/><path d="M300 277.6A9.9 9.9 0 0 1 300 297.4Z"/></g>
+            <g fill="#082a1f"><path d="M300 147.1A5.4 5.4 0 0 1 300 157.9Z"/><path d="M300 174.1A5.4 5.4 0 0 1 300 184.9Z"/><path d="M300 255.1A5.4 5.4 0 0 1 300 265.9Z"/><path d="M300 282.1A5.4 5.4 0 0 1 300 292.9Z"/></g>
+            <g fill="#e0b04a"><path d="M426.9 142.6A9.9 9.9 0 0 0 426.9 162.4Z"/><path d="M426.9 169.6A9.9 9.9 0 0 0 426.9 189.4Z"/><path d="M426.9 250.6A9.9 9.9 0 0 0 426.9 270.4Z"/><path d="M426.9 277.6A9.9 9.9 0 0 0 426.9 297.4Z"/></g>
+            <g fill="#082a1f"><path d="M426.9 147.1A5.4 5.4 0 0 0 426.9 157.9Z"/><path d="M426.9 174.1A5.4 5.4 0 0 0 426.9 184.9Z"/><path d="M426.9 255.1A5.4 5.4 0 0 0 426.9 265.9Z"/><path d="M426.9 282.1A5.4 5.4 0 0 0 426.9 292.9Z"/></g>
+            <circle cx="338.7" cy="161.5" r="25" fill="#ff4b3e"/><circle cx="338.7" cy="220" r="25" fill="#ffc83d"/><circle cx="338.7" cy="278.5" r="25" fill="#35d07f"/>
+            <g fill="#e8d9b0"><rect x="371.5" y="147.0" width="15.5" height="29" rx="2"/><rect x="371.5" y="205.5" width="15.5" height="29" rx="2"/><rect x="371.5" y="264.0" width="15.5" height="29" rx="2"/></g>
+            <text x="363" y="336" text-anchor="middle" fill="#f3f1e8" font-family="Chakra Petch" font-weight="700" font-size="24">Tile A</text><text x="363" y="358" text-anchor="middle" fill="#b4cdbf" font-size="18">traffic light</text>
           </g>
-          <g id="tape" class="fade"><rect x="250" y="172" width="100" height="16" rx="2" fill="#f2e3a6" opacity=".8"/><text x="356" y="185" fill="#f3f1e8" font-size="13">tape</text></g>
+          <g id="tape" class="fade"><rect x="250" y="190" width="100" height="11" rx="2" fill="#f2e3a6" opacity=".85"/></g>
           <g id="solder" fill="#cfd5da"></g>
-          <g id="iron" style="opacity:0;transform:translate(303px,115px)"><polygon points="0,0 10,3 3,10" fill="#cfd5da"/><line x1="6" y1="6" x2="55" y2="55" stroke="#cfd5da" stroke-width="6" stroke-linecap="round"/><line x1="55" y1="55" x2="100" y2="100" stroke="#ff5a4e" stroke-width="15" stroke-linecap="round"/></g>
+          <g id="iron" style="opacity:0;transform:translate(303px,152.5px)"><polygon points="0,0 10,3 3,10" fill="#cfd5da"/><line x1="6" y1="6" x2="55" y2="55" stroke="#cfd5da" stroke-width="6" stroke-linecap="round"/><line x1="55" y1="55" x2="100" y2="100" stroke="#ff5a4e" stroke-width="15" stroke-linecap="round"/></g>
           <g id="probes" style="opacity:0"><line x1="294" y1="0" x2="206" y2="-42" stroke="#ff5a4e" stroke-width="4" stroke-linecap="round"/><line x1="306" y1="0" x2="394" y2="-42" stroke="#111" stroke-width="4" stroke-linecap="round"/><text x="402" y="-40" fill="#7dffb0" font-family="Chakra Petch" font-weight="700" font-size="20">beep</text></g>
-          <text id="side" x="510" y="56" text-anchor="end" fill="#b4cdbf" font-size="14">Top side</text>
+          <text id="side" x="490" y="30" text-anchor="end" fill="#b4cdbf" font-size="20">Top side</text>
         </svg>
         <div class="ctl">
           <button id="play" class="main" type="button">Pause</button>
@@ -156,14 +159,14 @@ svg.flip .tile{fill:#123d30}svg.flip #tB .tile{fill:#173f52}
       <p class="note">Join the tiles while the boards are still flat, before the tall parts go on. Click a step to jump to it.</p>
       <ol class="steps" id="steps">
         <li tabindex="0"><div><b>Lay both tiles flat, top side up</b><span>On a flat table, so the seam closes along its whole length.</span></div></li>
-        <li tabindex="0"><div><b>Drop tile B's socket over tile A's knob</b><span>Too tight? File the knob's round edge lightly.</span></div></li>
+        <li tabindex="0"><div><b>Drop tile B's socket over tile A's left knob</b><span>Too tight? File the knob's round edge lightly.</span></div></li>
         <li tabindex="0"><div><b>Tape across the seam</b><span>Masking tape, away from the half-holes, so nothing moves.</span></div></li>
         <li tabindex="0"><div><b>Turn the pair over</b><span>The back is soldered first.</span></div></li>
         <li tabindex="0"><div><b>Solder the 4 pads on the back</b><span>Heat both halves with the side of the tip, then feed solder until it fills the round pad.</span></div></li>
         <li tabindex="0"><div><b>Turn back over, remove the tape</b><span>The back joints now hold the tiles.</span></div></li>
         <li tabindex="0"><div><b>Solder the same 4 pads on top</b><span>Two sides make the joint much stronger.</span></div></li>
         <li tabindex="0"><div><b>Check each pair with a multimeter</b><span>Each pair beeps across the seam; 3V, P2 and GND never beep to each other.</span></div></li>
-        <li tabindex="0"><div><b>Done: solder the parts</b><span>LEDs, resistors, capacitor and terminal, as usual.</span></div></li>
+        <li tabindex="0"><div><b>Done: solder the parts</b><span>LEDs, resistors, capacitor and terminal. Screw the servo in last.</span></div></li>
       </ol>
     </div>
   </div>
@@ -173,8 +176,8 @@ svg.flip .tile{fill:#123d30}svg.flip #tB .tile{fill:#173f52}
   <div class="wrap figs">
     <div><b>4</b><span>castellated half-holes per joint: GND, 3V, P2, GND</span></div>
     <div><b>0.15 mm</b><span>play between knob and socket, all round</span></div>
-    <div><b>Ø8 mm</b><span>knob head on a 6 mm neck</span></div>
-    <div><b>±0.5 mm</b><span>slotted ring holes, so V1 and V2 micro:bits fit</span></div>
+    <div><b>Ø5.6 mm</b><span>knob head on a 4 mm neck</span></div>
+    <div><b>±0.5 mm</b><span>slotted ring holes, for easy alignment on the micro:bit V2</span></div>
   </div>
 </section>
 
@@ -186,21 +189,21 @@ svg.flip .tile{fill:#123d30}svg.flip #tB .tile{fill:#173f52}
       <p>A castellated hole is a plated hole drilled on the board edge and cut in half when the board is routed. Each tile keeps half. When the tiles meet, the two halves form one round pad (2.2 mm copper, 1.2 mm drill) that solder fills easily.</p>
       <div class="stage" style="margin-top:18px">
         <svg viewBox="0 0 560 330" role="img" aria-label="To-scale drawing of the joint: knob, socket and 4 half-holes with dimensions">
-          <path d="M60 20H280V138H302.83A32 32 0 1 1 302.83 186H280V310H60Z" fill="var(--tileA)" stroke="#d8efe3" stroke-width="1.5"/>
-          <path d="M280 20H460V310H280V187.2H302.39A33.2 33.2 0 1 0 302.39 136.8H280Z" fill="var(--tileB)" stroke="#cfe3ee" stroke-width="1.5"/>
-          <g fill="#e0b04a"><circle cx="280" cy="42" r="8.8"/><circle cx="280" cy="90" r="8.8"/><circle cx="280" cy="234" r="8.8"/><circle cx="280" cy="282" r="8.8"/></g>
-          <g fill="#082a1f"><circle cx="280" cy="42" r="4.8"/><circle cx="280" cy="90" r="4.8"/><circle cx="280" cy="234" r="4.8"/><circle cx="280" cy="282" r="4.8"/></g>
-          <g fill="#f3f1e8" font-size="14" text-anchor="end"><text x="264" y="47">GND</text><text x="264" y="95">3V</text><text x="264" y="239">P2</text><text x="264" y="287">GND</text></g>
+          <path d="M60 46.8H280V138H303.28A33.6 33.6 0 1 1 303.28 186H280V277.2H60Z" fill="var(--tileA)" stroke="#d8efe3" stroke-width="1.5"/>
+          <path d="M280 46.8H460V277.2H280V187.8H302.56A35.4 35.4 0 1 0 302.56 136.2H280Z" fill="var(--tileB)" stroke="#cfe3ee" stroke-width="1.5"/>
+          <g fill="#e0b04a"><circle cx="280" cy="72" r="13.2"/><circle cx="280" cy="108" r="13.2"/><circle cx="280" cy="216" r="13.2"/><circle cx="280" cy="252" r="13.2"/></g>
+          <g fill="#082a1f"><circle cx="280" cy="72" r="7.2"/><circle cx="280" cy="108" r="7.2"/><circle cx="280" cy="216" r="7.2"/><circle cx="280" cy="252" r="7.2"/></g>
+          <g fill="#f3f1e8" font-size="14" text-anchor="end"><text x="260" y="77">GND</text><text x="260" y="113">3V</text><text x="260" y="221">P2</text><text x="260" y="257">GND</text></g>
           <line x1="60" y1="162" x2="270" y2="162" stroke="#b4cdbf" stroke-dasharray="4 4" opacity=".6"/>
-          <g fill="#f3f1e8" font-size="13"><text x="368" y="150" font-weight="600">head Ø8 mm</text><text x="368" y="168">neck 6 mm</text><text x="368" y="186">socket +0.15 mm</text></g>
-          <g stroke="#e0b04a" stroke-width="1.2"><line x1="480" y1="90" x2="480" y2="162"/><line x1="474" y1="90" x2="486" y2="90"/><line x1="474" y1="162" x2="486" y2="162"/><line x1="520" y1="42" x2="520" y2="162"/><line x1="514" y1="42" x2="526" y2="42"/><line x1="514" y1="162" x2="526" y2="162"/></g>
-          <g stroke="#b4cdbf" stroke-dasharray="3 4" opacity=".5"><line x1="292" y1="90" x2="474" y2="90"/><line x1="292" y1="42" x2="514" y2="42"/><line x1="460" y1="162" x2="526" y2="162"/></g>
-          <g fill="#e0b04a" font-size="13" font-weight="600"><text x="486" y="130">9</text><text x="526" y="106">15</text></g>
-          <text x="505" y="206" fill="#b4cdbf" font-size="12" text-anchor="middle">mm, same below</text>
-          <text x="76" y="44" fill="#f3f1e8" font-family="Chakra Petch" font-weight="700" font-size="15">Tile A</text>
-          <text x="444" y="44" fill="#f3f1e8" font-family="Chakra Petch" font-weight="700" font-size="15" text-anchor="end">Tile B</text>
+          <g fill="#f3f1e8" font-size="13"><text x="368" y="148" >head Ø5.6 mm</text><text x="368" y="166">neck 4 mm</text><text x="368" y="184">play 0.15 mm</text></g>
+          <g stroke="#e0b04a" stroke-width="1.2"><line x1="480" y1="108" x2="480" y2="162"/><line x1="474" y1="108" x2="486" y2="108"/><line x1="474" y1="162" x2="486" y2="162"/><line x1="520" y1="72" x2="520" y2="162"/><line x1="514" y1="72" x2="526" y2="72"/><line x1="514" y1="162" x2="526" y2="162"/></g>
+          <g stroke="#b4cdbf" stroke-dasharray="3 4" opacity=".5"><line x1="296" y1="108" x2="474" y2="108"/><line x1="296" y1="72" x2="514" y2="72"/><line x1="460" y1="162" x2="526" y2="162"/></g>
+          <g fill="#e0b04a" font-size="13" font-weight="600"><text x="486" y="140">4.5</text><text x="526" y="121">7.5</text></g>
+          <text x="512" y="206" fill="#b4cdbf" font-size="12" text-anchor="middle">same below</text>
+          <text x="76" y="72" fill="#f3f1e8" font-family="Chakra Petch" font-weight="700" font-size="15">Tile A</text>
+          <text x="444" y="66" fill="#f3f1e8" font-family="Chakra Petch" font-weight="700" font-size="15" text-anchor="end">Next tile</text>
         </svg>
-        <p class="note" style="margin:8px 4px 0">Drawn to scale, 8 px per mm.</p>
+        <p class="note" style="margin:8px 4px 0">Drawn to scale, 12 px per mm: tile A's right knob. The left knob, for tile B, is the mirror image.</p>
       </div>
     </div>
     <div>
@@ -209,10 +212,10 @@ svg.flip .tile{fill:#123d30}svg.flip #tB .tile{fill:#173f52}
         <table>
           <thead><tr><th>Pad</th><th>From knob centre</th><th>Signal</th><th>Used for</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td>15 mm above</td><td class="sig">GND</td><td>Ground</td></tr>
-            <tr><td>2</td><td>9 mm above</td><td class="sig">3V</td><td>micro:bit 3.3 V for later tiles</td></tr>
-            <tr><td>3</td><td>9 mm below</td><td class="sig">P2</td><td>Servo signal</td></tr>
-            <tr><td>4</td><td>15 mm below</td><td class="sig">GND</td><td>Second ground path</td></tr>
+            <tr><td>1</td><td>7.5 mm above</td><td class="sig">GND</td><td>Ground</td></tr>
+            <tr><td>2</td><td>4.5 mm above</td><td class="sig">3V</td><td>micro:bit 3.3 V for later tiles</td></tr>
+            <tr><td>3</td><td>4.5 mm below</td><td class="sig">P2</td><td>Servo signal</td></tr>
+            <tr><td>4</td><td>7.5 mm below</td><td class="sig">GND</td><td>Second ground path</td></tr>
           </tbody>
         </table>
       </div>
@@ -229,29 +232,32 @@ svg.flip .tile{fill:#123d30}svg.flip #tB .tile{fill:#173f52}
     <p>Tile A screws onto the micro:bit's 5 rings and drives the LEDs. Tile B locks onto tile A and moves the barrier while the light is red.</p>
     <div class="tiles">
       <div class="card">
-        <h3>Tile A · traffic light, 52 × 50 mm</h3>
+        <h3>Tile A · traffic light, 51 × 29 mm</h3>
         <ul>
           <li>3× 5 mm LEDs: red and green share P0, yellow on P1</li>
-          <li>220 Ω for red and yellow, 100 Ω for green</li>
-          <li>M3 screws through the micro:bit's rings, nuts on the back</li>
-          <li>Ring holes slotted ±0.5 mm for V1 and V2</li>
+          <li>SMD 1206 resistors: 220 Ω for red and yellow, 100 Ω for green</li>
+          <li>A knob on each side of the LEDs: left for tile B, right for another tile</li>
+          <li>L-shaped, 1.0 mm thick: about 1.3 g bare</li>
+          <li>M3 × 6 mm screws (bare aluminium is lightest) through the micro:bit's rings, nuts on the back</li>
+          <li>Made for the micro:bit V2, clear of the parts on its back</li>
           <li>No top copper under the micro:bit's edge pins</li>
         </ul>
       </div>
       <div class="card">
-        <h3>Tile B · servo, 48 × 39 mm</h3>
+        <h3>Tile B · servo, 40 × 19 mm</h3>
         <ul>
-          <li>Socket on the left, knob on the right for more tiles</li>
+          <li>Sits under the micro:bit, level with the LEDs</li>
+          <li>Cut-out for the SG90, held by two M2 screws through its ears</li>
           <li>SG90 header: brown GND, red V+, orange signal on P2</li>
-          <li>Screw terminal for its own 4×AA pack</li>
+          <li>2.54 mm screw terminal for its own 4×AA pack</li>
           <li>470 µF capacitor next to the servo</li>
-          <li>3V and P2 passed through for the next tile</li>
+          <li>1.0 mm thick: about 0.8 g bare</li>
         </ul>
       </div>
     </div>
     <div class="shots">
-      <figure><img src="img/top.png" alt="KiCad render of both tiles from the top, pulled apart: tile A with LED footprints and ring holes, tile B with terminal, capacitor and servo header" width="1100" height="600"><figcaption>Top side, tiles pulled apart</figcaption></figure>
-      <figure><img src="img/bottom.png" alt="KiCad render of both tiles from the bottom" width="1100" height="600"><figcaption>Bottom side</figcaption></figure>
+      <figure><img src="img/top.png" alt="KiCad 3D view of both tiles pulled apart: tile A under the micro:bit with LEDs, tile B with terminal, capacitor, header and the servo in its cut-out" width="1100" height="874"><figcaption>Front, tiles pulled apart</figcaption></figure>
+      <figure><img src="img/bottom.png" alt="Drawing of both tiles from the bottom, with pads, tracks and ring labels" width="1100" height="874"><figcaption>Bottom side</figcaption></figure>
     </div>
   </div>
 </section>
@@ -263,10 +269,10 @@ svg.flip .tile{fill:#123d30}svg.flip #tB .tile{fill:#173f52}
       <div>
         <h3>Rules</h3>
         <ul>
-          <li>Socket on the left edge, knob on the right if more tiles may follow.</li>
-          <li>Half-holes 9 and 15 mm above and below the knob's centre line: GND, 3V, P2, GND from top to bottom.</li>
-          <li>Pass every signal through to the right edge, used or not.</li>
-          <li>Keep parts and copper clear of the knob: it reaches 9.65 mm past the seam.</li>
+          <li>On tile A's right side: socket on the left edge, knob on the right if more tiles may follow. On the left side, mirror it.</li>
+          <li>Half-holes 4.5 and 7.5 mm above and below the knob's centre line: GND, 3V, P2, GND from top to bottom.</li>
+          <li>If more tiles may follow, pass every signal through to the far edge, used or not.</li>
+          <li>Keep parts and copper clear of the knob: it reaches 6.85 mm past the seam.</li>
           <li>Square corners on the seam side, rounded outside.</li>
         </ul>
       </div>
@@ -284,7 +290,7 @@ svg.flip .tile{fill:#123d30}svg.flip #tB .tile{fill:#173f52}
         <ul>
           <li>Order each tile as its own design, not as a panel.</li>
           <li>Tick “castellated holes”. It costs extra at JLCPCB and PCBWay; without it the plating can tear off when the edge is cut.</li>
-          <li>Use the same board thickness for every tile, so the seam is flush.</li>
+          <li>Order every tile 1.0 mm thick, so the seam is flush.</li>
           <li>Before ordering, check the ring positions against your micro:bit.</li>
         </ul>
       </div>
@@ -357,7 +363,7 @@ basic.forever(function () {
 <footer class="band">
   <div class="wrap">
     <span class="brand"><svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8h16v9h3a4.5 4.5 0 1 1 0 6h-3v9H6z" fill="#e0b04a"/><path d="M22 8h12v24H22v-9h3a4.5 4.5 0 1 0 0-6h-3z" fill="none" stroke="#f3f1e8" stroke-width="1.6"/></svg><span>Puzzle tiles for micro:bit</span></span>
-    <span>Ring positions from Kitronik's micro:bit V1.5 mechanical drawing. Gerbers not published yet.</span>
+    <span>Ring positions from the official micro:bit V2 assembly drawing. Gerbers not published yet.</span>
   </div>
 </footer>
 
@@ -367,7 +373,7 @@ basic.forever(function () {
   const svg = $('anim'), tB = $('tB'), tape = $('tape'), iron = $('iron'), probes = $('probes');
   const side = $('side'), cap = $('cap'), prog = $('prog'), playBtn = $('play');
   const items = [...$('steps').children];
-  const padY = [115, 157, 283, 325];
+  const padY = [152.5, 179.5, 260.5, 287.5];
   const phaseOf = [0,0,1,1,2,2,3,4,4,4,4,5,6,6,6,6,7,7,7,7,8,8];
   const starts = [0,2,4,6,7,11,12,16,20];
   const N = phaseOf.length;
@@ -375,9 +381,9 @@ basic.forever(function () {
   const back = [], front = [];
   for (const y of padY) {
     const a = document.createElementNS(ns, 'circle');
-    a.setAttribute('cx', 300); a.setAttribute('cy', y); a.setAttribute('r', 9); a.setAttribute('class', 'fade');
+    a.setAttribute('cx', 300); a.setAttribute('cy', y); a.setAttribute('r', 7.5); a.setAttribute('class', 'fade');
     const b = document.createElementNS(ns, 'circle');
-    b.setAttribute('cx', 300); b.setAttribute('cy', y); b.setAttribute('r', 12.5); b.setAttribute('opacity', '.45');
+    b.setAttribute('cx', 300); b.setAttribute('cy', y); b.setAttribute('r', 10.5); b.setAttribute('opacity', '.45');
     b.setAttribute('class', 'fade');
     $('solder').append(a, b); back.push(a); front.push(b);
   }
@@ -387,7 +393,7 @@ basic.forever(function () {
 
   function render() {
     const p = phaseOf[t];
-    tB.style.transform = p === 0 ? 'translateX(80px)' : 'translateX(0px)';
+    tB.style.transform = p === 0 ? 'translateX(-80px)' : 'translateX(0px)';
     tape.classList.toggle('on', p >= 2 && p <= 4);
     const flip = p === 3 || p === 4;
     svg.classList.toggle('flip', flip);

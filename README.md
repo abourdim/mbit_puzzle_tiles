@@ -1,9 +1,54 @@
 # micro:bit puzzle tiles: traffic light + servo barrier
 
-Two small PCBs that fit together like jigsaw pieces and are soldered across
+Small PCBs that fit together like jigsaw pieces and are soldered across
 castellated half-holes, to make one bigger board.
 
-![top](png/top.png)
+Two versions: a **ladder** of 3 generic boards that you can keep extending, and a compact **two-tile** version.
+
+## The ladder: 3 generic boards
+
+![The three ladder boards](png/ladder_front.png)
+
+Three boards that chain downwards, all with the same joint, so you can keep adding boards at the bottom.
+
+| Board | What it does | Size | Bare weight (calculated) |
+|---|---|---|---|
+| `board_1_base/` | Screws onto the micro:bit V2's 5 rings | 50 × 12 mm | 1.0 g |
+| `board_2_lights/` | Red, yellow and green LED | 42 × 16 mm | 1.2 g |
+| `board_3_servo/` | SG90 in a cut-out, servo plug, its own 6 V terminal | 42 × 24 mm | 1.3 g |
+
+Sizes leave out the knob. Order all boards **1.0 mm thick** with **castellated holes**.
+
+**The joint.** Socket on the top edge, knob on the bottom edge, and 6 half-holes from left to right:
+`GND · P0 · P1 · [knob] · P2 · 3V · GND`, at 5.5, 11 and 16.5 mm on each side of the knob's centre.
+Every board passes all 6 straight through. These boards don't fit the two-tile version below.
+
+**Choosing pins.** Each function has a solder jumper: a bar with three pads under it, P0, P1 and P2. Bridge the bar
+to **one** pad with a blob of solder. Nothing works until you do. For the program in this README:
+
+| Jumper | Solder to |
+|---|---|
+| Lights, `R+G` | P0 |
+| Lights, `Y` | P1 |
+| Servo | P2 |
+
+**How many boards?** As many as you like, but they share three signal pins. Two boards on the same pin do the same
+thing. Don't solder a servo to the same pin as a light. Support long ladders with a backing plate, because the seams
+are weak against bending.
+
+**Assembly.** Solder the joints first, then the resistors, LEDs, capacitor, plug and terminal, then screw in the
+servo (two M2 × 8 mm screws and nuts). The parts are the same as in the parts list below.
+**Never connect the 6 V pack to 3V.**
+
+Made by `gen_ladder.py`. `ladder_preview/` shows the three boards together and is not for ordering.
+
+---
+
+# Two-tile version
+
+The more compact version: two tiles that sit under the micro:bit in one row.
+
+![The two tiles](png/top.png)
 
 ## Guide
 
@@ -15,18 +60,22 @@ castellated half-holes, to make one bigger board.
 
 | Tile | What's on it | Size |
 |---|---|---|
-| **A: FEU / traffic light** | 3× 5 mm LEDs (red, yellow, green) + resistors. Screws onto the micro:bit's 5 rings with M3 screws. | 52 × 50 mm |
-| **B: SERVO** | SG90 servo header, 4×AA screw terminal, 470 µF capacitor. | 48 × 39 mm |
+| **A: FEU / traffic light** | 3× 5 mm LEDs (red, yellow, green) + 1206 resistors. Screws onto the micro:bit's 5 rings with M3 screws. | 51 × 29 mm, L-shaped, about 1.3 g bare |
+| **B: SERVO** | SG90 servo screwed straight into a cut-out, servo header, 4×AA screw terminal, 470 µF capacitor. | 40 × 19 mm, about 0.8 g bare |
+
+Sizes leave out the knob. The boards are **1.0 mm thick** to keep them light. Weights are calculated from the
+board area, without parts.
 
 ## How the tiles join
 
 - Each joint has a **jigsaw knob** on one side and a matching **socket** (0.15 mm play) on the other.
 - On every joint, 4 **castellated half-holes** line up: `GND · 3V · P2 · GND`. Put a blob of solder across each pair.
-- Tile B has the same knob and pads on its right edge, so you can add more tiles later (button, buzzer...).
+- Tile A has a knob on **both** sides of its LEDs. Tile B locks onto the **left** one, so it sits under the micro:bit,
+  level with the LEDs. The right one is free for another tile later (button, buzzer...).
 
 ## micro:bit connection (rings only)
 
-The tile goes under the micro:bit's bottom edge (11 mm overlap). M3 screws go through the
+The tile goes under the micro:bit's bottom edge (about 9 mm overlap). M3 screws go through the
 5 rings, with the nuts on the back of the tile. The metal screw makes the electrical contact.
 
 | Ring | Used for |
@@ -37,9 +86,12 @@ The tile goes under the micro:bit's bottom edge (11 mm overlap). M3 screws go th
 | 3V | green LED supply, passed to the next tile |
 | GND | ground |
 
-- Ring positions come from Kitronik's micro:bit V1.5 mechanical drawing: Ø4 mm holes, 7 mm above the
-  bottom edge, at x = 4.5 / 14.5 / 26 / 37.5 / 47.5 mm. The micro:bit Foundation says V2 accessories that use the
-  rings still fit. The tile's holes are **slotted ±0.5 mm sideways** anyway, so V1 and V2 both fit.
+- **Made for the micro:bit V2.** Ring positions come from its official
+  [assembly drawing](https://tech.microbit.org/docs/hardware/assets/Microbit_V2_Assembly.pdf): Ø4 mm holes, 6.86 mm above the
+  bottom edge, at x = 4.21 / 14.37 / 25.80 / 37.23 / 47.39 mm on a 51.6 mm wide board.
+- The V2 has small parts on its back, down to about 9.8 mm above the bottom edge. Tile A stops about 0.5 mm below them.
+  Before tightening the screws, check that the tile lies flat and touches none of them.
+- The holes are **slotted ±0.5 mm sideways**, so a V1.5 should fit too.
 - No copper on the top side under the micro:bit, so its small 1.27 mm edge pins can't short.
 
 ### Red + green on one pin
@@ -49,6 +101,16 @@ The tile goes under the micro:bit's bottom edge (11 mm overlap). M3 screws go th
 P0 ──[220Ω]──►|── GND     red:   lights when P0 = HIGH
 ```
 When P0 is set as an input (floating), both LEDs are off: the two of them in series need about 4 V, and the micro:bit only gives 3.3 V.
+
+## Mounting the servo
+
+- The cut-out is 23.5 × 12.6 mm, for SG90 bodies up to 23.1 × 12.2 mm. Ear holes are 28 mm apart, slotted ±0.3 mm.
+  Clones vary, so **measure your servo** before ordering.
+- Push the plug and cable through first, then the servo, from the **front**. Its ears rest on the board.
+  Fix it with two M2 × 8 mm screws and nuts.
+- Put the shaft on the **left**, away from the LEDs. The barrier arm points left when closed. It swings up in front of
+  the micro:bit, or down if you swap 90 and 0 in the program and turn the arm around.
+- The servo body sticks out about 15 mm behind the board. Solder the joint and the other parts first.
 
 ## Servo power
 
@@ -83,23 +145,39 @@ basic.forever(function () {
 | Ref | Part | Qty |
 |---|---|---|
 | D1, D2, D3 | 5 mm LED: red, yellow, green | 3 |
-| R1, R2 | 220 Ω resistor, 1/4 W | 2 |
-| R3 | 100 Ω resistor, 1/4 W (green LED) | 1 |
-| C1 | 470 µF / 10 V electrolytic, 8 mm, 3.5 mm pitch | 1 |
+| R1, R2 | 220 Ω resistor, SMD 1206 | 2 |
+| R3 | 100 Ω resistor, SMD 1206 (green LED) | 1 |
+| C1 | 470 µF / 10 V electrolytic, 6.3 mm wide, 2.5 mm pitch | 1 |
 | J1 | 1×3 pin header, 2.54 mm (SG90 servo) | 1 |
-| J2 | 2-pole screw terminal, 5.08 mm | 1 |
+| J2 | 2-pole screw terminal, 2.54 mm pitch (Phoenix MPT 0,5/2-2,54) | 1 |
 | | SG90 servo + popsicle-stick barrier arm | 1 |
+| | M2 × 8 mm screws + nuts, for the servo | 2 |
 | | 4×AA battery holder | 1 |
-| | M3 × 8 mm screws + nuts | 5 |
+| | M3 × 6 mm screws + nuts, bare aluminium (see below) | 5 |
+
+### Lightest build
+
+The screws and nuts weigh more than both boards, so they matter most. Calculated from their size:
+
+| 5 × M3 × 6 mm screw + nut | Weight |
+|---|---|
+| steel | about 5 g |
+| aluminium | about 1.8 g |
+
+- Use **bare** aluminium. The screws carry the signals, and a coloured (anodised) coating doesn't conduct.
+  Aluminium threads strip easily, so tighten gently. Steel works too, it is just heavier.
+- Leave out the screw terminal J2 and solder the battery wires into its two holes. Glue or tie the wires
+  down so they can't pull on the pads.
 
 ## Files
 
 | Path | Contents |
 |---|---|
+| `gen_ladder.py` | Generator for the three ladder boards (uses `gen_tiles.py`) |
 | `gen_tiles.py` | Generator script (KiCad 9 `pcbnew` Python API). Change a number, run it again. |
 | `tile_A_feu/` | Tile A board |
 | `tile_B_servo/` | Tile B board |
-| `3dmodels/` | Simplified micro:bit and M3 screw + nut 3D models shown on tile A, and the scripts that make them |
+| `3dmodels/` | Simplified micro:bit V2, M3 screw + nut and SG90 servo 3D models, and the scripts that make them |
 | `preview/` | Both tiles side by side (preview only, not for ordering) |
 | `png/` | Rendered previews |
 
@@ -116,5 +194,7 @@ Both boards pass DRC with 0 errors and 0 unconnected pads.
 ## Ordering notes
 
 - Order each tile as a **separate design** and tick **castellated holes** (JLCPCB/PCBWay charge a bit more for them).
-- Before ordering, print `png/top.png` at 1:1 or measure your micro:bit to check the ring positions.
+- Order both tiles **1.0 mm thick**. All tiles in a chain need the same thickness.
+- This joint is smaller than the first version (up to commit `54d894b`). Old and new tiles don't fit each other.
+- Before ordering, print tile A from KiCad at 1:1 and lay your micro:bit on it to check the ring positions.
 - Gerbers are not in this repo yet.

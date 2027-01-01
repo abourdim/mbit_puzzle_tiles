@@ -191,14 +191,12 @@ place.</li>
 seam. Two halves line up into one round pad, and a blob of solder across
 it joins the two tiles.</li>
 <li><strong>Same on every tile:</strong> every joint uses the same knob
-shape and the same 4 signals in the same order (GND, 3V, P2, GND). Any
-tile fits any other, like Lego.</li>
+shape and the same 4 signals in the same order (GND, 3V, P2, GND). A tile with a socket fits
+any free knob on the same side, like Lego.</li>
 </ul>
 <p>The design files are in the <a
 href="https://github.com/abourdim/mbit_puzzle_tiles">mbit_puzzle_tiles</a>
-repo. Tile A (traffic light) has a knob on its right edge. Tile B
-(servo) has a socket on its left edge and another knob on its right, so
-the chain can keep growing.</p>
+repo. Tile A (traffic light) has a knob on both sides of its LEDs. Tile B (servo) has a socket on its right edge and locks onto the left knob, under the micro:bit. The knob on the right is free for another tile.</p>
 <h2 id="the-puzzle-lock">The puzzle lock</h2>
 <p>The knob is a round head on a narrow neck, cut into the board
 outline. The socket is the same shape grown by 0.15 mm on every side, so
@@ -218,23 +216,23 @@ like a jigsaw piece.</p>
 <tbody>
 <tr class="odd">
 <td>Neck width</td>
-<td>6.0 mm</td>
-<td>6.3 mm</td>
+<td>4.0 mm</td>
+<td>4.3 mm</td>
 </tr>
 <tr class="even">
 <td>Head diameter</td>
-<td>8.0 mm</td>
-<td>8.3 mm</td>
+<td>5.6 mm</td>
+<td>5.9 mm</td>
 </tr>
 <tr class="odd">
 <td>Head centre from the seam</td>
-<td>5.5 mm</td>
-<td>5.5 mm</td>
+<td>3.9 mm</td>
+<td>3.9 mm</td>
 </tr>
 <tr class="even">
 <td>Reach past the seam</td>
-<td>9.5 mm</td>
-<td>9.65 mm</td>
+<td>6.7 mm</td>
+<td>6.85 mm</td>
 </tr>
 <tr class="odd">
 <td>Position on the edge</td>
@@ -244,7 +242,7 @@ like a jigsaw piece.</p>
 </tbody>
 </table>
 <p>The knob sits in the middle of the joint, with 2 half-holes above it
-and 2 below. The half-holes are 9 and 15 mm from the knob’s centre line,
+and 2 below. The half-holes are 4.5 and 7.5 mm from the knob’s centre line,
 so the knob also lines the pads up: when the knob is in, every half-hole
 meets its partner.</p>
 <p><em>Drawing: the joint to scale is on the <a
@@ -273,25 +271,25 @@ round pad that solder fills easily.</p>
 <tbody>
 <tr class="odd">
 <td>1</td>
-<td>15 mm above</td>
+<td>7.5 mm above</td>
 <td>GND</td>
 <td>ground</td>
 </tr>
 <tr class="even">
 <td>2</td>
-<td>9 mm above</td>
+<td>4.5 mm above</td>
 <td>3V</td>
 <td>micro:bit 3.3 V, passed along for future tiles</td>
 </tr>
 <tr class="odd">
 <td>3</td>
-<td>9 mm below</td>
+<td>4.5 mm below</td>
 <td>P2</td>
 <td>servo signal</td>
 </tr>
 <tr class="even">
 <td>4</td>
-<td>15 mm below</td>
+<td>7.5 mm below</td>
 <td>GND</td>
 <td>second ground, so each joint has two ground paths</td>
 </tr>
@@ -326,7 +324,7 @@ the joint much stronger.</li>
 <li>each pair beeps across the seam (tile A’s pad to tile B’s pad);</li>
 <li>3V does not beep to GND, and P2 does not beep to GND or 3V.</li>
 </ul></li>
-<li><strong>Then solder the parts</strong> on each tile as usual.</li>
+<li><strong>Then solder the parts</strong> on each tile as usual, and screw the servo into tile B last.</li>
 </ol>
 <p><em>Animation: the assembly steps are animated on the <a
 href="https://abourdim.github.io/mbit_puzzle_tiles/#assemble">guide
@@ -339,15 +337,15 @@ fits</h2>
 same pad positions, same signal order.</p>
 <p><strong>Rules</strong></p>
 <ul>
-<li>A socket on the left edge, a knob on the right edge if more tiles
-may follow.</li>
+<li>For tile A’s free right knob: a socket on the left edge, and a knob on the
+right edge if more tiles may follow. A tile for the left side is the mirror image.</li>
 <li>The knob’s centre line in the middle of the joint, with the 4
-half-holes 15 and 9 mm above and below it, in the order GND, 3V, P2, GND
+half-holes 7.5 and 4.5 mm above and below it, in the order GND, 3V, P2, GND
 from top to bottom.</li>
-<li>Pass every signal straight through to the right edge, even the ones
-the tile doesn’t use.</li>
+<li>If more tiles may follow, pass every signal straight through to the far
+edge, even the ones the tile doesn’t use.</li>
 <li>Keep parts and copper away from the knob area. On a socket tile the
-knob reaches 9.65 mm past the seam.</li>
+knob reaches 6.85 mm past the seam.</li>
 <li>Keep tracks at least 0.3 mm from the outline. Only the castellated
 pads may sit on the edge.</li>
 <li>Square corners on the seam side, so the two edges touch along their
@@ -372,7 +370,7 @@ already does this: <code>knob_edge()</code> draws a knob or a socket,
 <li>Tick the <strong>castellated holes</strong> option. It costs extra
 at JLCPCB and PCBWay. Without it, the plating in the half-holes can tear
 off when the edge is cut.</li>
-<li>Keep the same board thickness for every tile, so the seam is flush
+<li>Order every tile 1.0 mm thick, so the seam is flush
 and the solder bridges evenly.</li>
 </ul>
 <h2 id="limits-and-troubleshooting">Limits and troubleshooting</h2>

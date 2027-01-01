@@ -8,9 +8,9 @@ Two tiles become one board through a joint that does two separate jobs. A **jigs
 
 - **Mechanical:** the knob on one tile drops into a matching socket on the next. It stops the tiles sliding apart or shifting along the seam, so the solder never has to hold them in place.
 - **Electrical:** each tile has half a plated hole on the seam. Two halves line up into one round pad, and a blob of solder across it joins the two tiles.
-- **Same on every tile:** every joint uses the same knob shape and the same 4 signals in the same order (GND, 3V, P2, GND). Any tile fits any other, like Lego.
+- **Same on every tile:** every joint uses the same knob shape and the same 4 signals in the same order (GND, 3V, P2, GND). A tile with a socket fits any free knob on the same side, like Lego.
 
-The design files are in the [mbit\_puzzle\_tiles](https://github.com/abourdim/mbit_puzzle_tiles) repo. Tile A (traffic light) has a knob on its right edge. Tile B (servo) has a socket on its left edge and another knob on its right, so the chain can keep growing.
+The design files are in the [mbit\_puzzle\_tiles](https://github.com/abourdim/mbit_puzzle_tiles) repo. Tile A (traffic light) has a knob on both sides of its LEDs. Tile B (servo) has a socket on its right edge and locks onto the left knob, under the micro:bit. The knob on the right is free for another tile.
 
 ## The puzzle lock
 
@@ -20,13 +20,13 @@ Because the head is wider than the neck, the knob can’t slide out of the socke
 
 | Part | Knob | Socket |
 | --- | --- | --- |
-| Neck width | 6.0 mm | 6.3 mm |
-| Head diameter | 8.0 mm | 8.3 mm |
-| Head centre from the seam | 5.5 mm | 5.5 mm |
-| Reach past the seam | 9.5 mm | 9.65 mm |
+| Neck width | 4.0 mm | 4.3 mm |
+| Head diameter | 5.6 mm | 5.9 mm |
+| Head centre from the seam | 3.9 mm | 3.9 mm |
+| Reach past the seam | 6.7 mm | 6.85 mm |
 | Position on the edge | centre of the joint | centre of the joint |
 
-The knob sits in the middle of the joint, with 2 half-holes above it and 2 below. The half-holes are 9 and 15 mm from the knob’s centre line, so the knob also lines the pads up: when the knob is in, every half-hole meets its partner.
+The knob sits in the middle of the joint, with 2 half-holes above it and 2 below. The half-holes are 4.5 and 7.5 mm from the knob’s centre line, so the knob also lines the pads up: when the knob is in, every half-hole meets its partner.
 
 *Drawing: the joint to scale is on the [guide page](https://abourdim.github.io/mbit_puzzle_tiles/#joint).*
 
@@ -40,10 +40,10 @@ On these tiles each half-hole is a 2.2 mm copper pad around a 1.2 mm plated dril
 
 | Pad | Distance from the knob’s centre line | Signal | Used for |
 | --- | --- | --- | --- |
-| 1 | 15 mm above | GND | ground |
-| 2 | 9 mm above | 3V | micro:bit 3.3 V, passed along for future tiles |
-| 3 | 9 mm below | P2 | servo signal |
-| 4 | 15 mm below | GND | second ground, so each joint has two ground paths |
+| 1 | 7.5 mm above | GND | ground |
+| 2 | 4.5 mm above | 3V | micro:bit 3.3 V, passed along for future tiles |
+| 3 | 4.5 mm below | P2 | servo signal |
+| 4 | 7.5 mm below | GND | second ground, so each joint has two ground paths |
 
 The servo’s 6 V supply never crosses a joint. It stays on tile B, between the battery terminal, the 470 µF capacitor and the servo header, so the large servo current doesn’t flow through the solder joints or the micro:bit.
 
@@ -59,7 +59,7 @@ Join the tiles before soldering the tall parts (LEDs, capacitor, terminal), whil
 5. **Check with a multimeter** (continuity mode):
    - each pair beeps across the seam (tile A’s pad to tile B’s pad);
    - 3V does not beep to GND, and P2 does not beep to GND or 3V.
-6. **Then solder the parts** on each tile as usual.
+6. **Then solder the parts** on each tile as usual, and screw the servo into tile B last.
 
 *Animation: the assembly steps are animated on the [guide page](https://abourdim.github.io/mbit_puzzle_tiles/#assemble).*
 
@@ -71,10 +71,10 @@ A new tile fits the chain if it copies the joint exactly: same knob, same pad po
 
 **Rules**
 
-- A socket on the left edge, a knob on the right edge if more tiles may follow.
-- The knob’s centre line in the middle of the joint, with the 4 half-holes 15 and 9 mm above and below it, in the order GND, 3V, P2, GND from top to bottom.
-- Pass every signal straight through to the right edge, even the ones the tile doesn’t use.
-- Keep parts and copper away from the knob area. On a socket tile the knob reaches 9.65 mm past the seam.
+- For tile A’s free right knob: a socket on the left edge, and a knob on the right edge if more tiles may follow. A tile for the left side is the mirror image.
+- The knob’s centre line in the middle of the joint, with the 4 half-holes 7.5 and 4.5 mm above and below it, in the order GND, 3V, P2, GND from top to bottom.
+- If more tiles may follow, pass every signal straight through to the far edge, even the ones the tile doesn’t use.
+- Keep parts and copper away from the knob area. On a socket tile the knob reaches 6.85 mm past the seam.
 - Keep tracks at least 0.3 mm from the outline. Only the castellated pads may sit on the edge.
 - Square corners on the seam side, so the two edges touch along their whole length. Round the outer corners.
 
@@ -88,7 +88,7 @@ A new tile fits the chain if it copies the joint exactly: same knob, same pad po
 
 - Order each tile as its own design, not as a panel.
 - Tick the **castellated holes** option. It costs extra at JLCPCB and PCBWay. Without it, the plating in the half-holes can tear off when the edge is cut.
-- Keep the same board thickness for every tile, so the seam is flush and the solder bridges evenly.
+- Order every tile 1.0 mm thick, so the seam is flush and the solder bridges evenly.
 
 ## Limits and troubleshooting
 
