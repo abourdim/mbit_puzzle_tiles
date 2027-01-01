@@ -92,8 +92,8 @@ Xbox One (ALPS RKJXV) are smaller and **don't fit**.
 - `X` goes to P0 and `Y` to P1 by default, powered from 3V. Lights, screen and joystick all use P0 and P1: choose one of them per ladder.
 - The button (`BTN`) pulls its pin to GND. Its jumper is open by default. If you use it, set that pin's pull to *up*.
 - The holes fit both published footprints, [SparkFun's](https://github.com/sparkfun/SparkFun-KiCad-Libraries) and
-  [the Xbox 360 stick adapter's](https://github.com/Magommo/Xbox-360-Controller-Thumbstick-Adapter). Print the board 1:1 and try your stick
-  on the paper before ordering.
+  [the Xbox 360 stick adapter's](https://github.com/Magommo/Xbox-360-Controller-Thumbstick-Adapter). Print
+  [`template_1to1.pdf`](board_6_joystick/template_1to1.pdf) at 100 % and try your stick on the paper before ordering.
 
 ```javascript
 basic.forever(function () {        // stick left / right moves the barrier
