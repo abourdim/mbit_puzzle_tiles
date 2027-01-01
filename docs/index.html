@@ -211,6 +211,7 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
           <button type="button" data-add="lights">+ Lights</button>
           <button type="button" data-add="servo">+ Servo</button>
           <button type="button" data-add="servo90">+ Servo 90°</button>
+          <button type="button" data-add="oled">+ Screen</button>
           <button type="button" data-add="own">+ Your own board</button>
           <button type="button" id="ladReset">Reset</button>
         </div>
@@ -252,6 +253,7 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
             <tr><td><b>2 Lights</b><br>Red, yellow and green LED</td><td>42 × 16 mm</td><td>1.2 g</td></tr>
             <tr><td><b>3 Servo</b><br>SG90 in a cut-out, own 6 V terminal</td><td>42 × 24 mm</td><td>1.3 g</td></tr>
             <tr><td><b>4 Servo 90°</b><br>The same, with the servo upright</td><td>42 × 38 mm</td><td>1.8 g</td></tr>
+            <tr><td><b>5 Screen</b><br>0.96″ OLED, 128 × 64, SDA and SCL by jumper</td><td>42 × 37 mm</td><td>1.9 g</td></tr>
           </tbody>
         </table>
         <p class="note" style="margin-top:8px">Sizes leave out the knob. Weights are calculated, without parts.</p>
@@ -259,6 +261,7 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
         <p>Each function has a small bar with three pads under it: P0, P1 and P2. Join the bar to one pad with a blob of solder. Nothing works until you do.</p>
         <p class="warn">The 6 V battery pack stays on the servo board. Never connect it to 3V.</p>
         <p>Both servo boards have a protection diode (1N5819) in series with the battery's +. If the two battery wires are swapped, no current flows and nothing breaks. Its stripe goes to the letter K, away from the terminal. The two-tile version has no diode.</p>
+        <p>The screen needs two pins for itself: SDA on P0 and SCL on P1 by default. Those are also the light pins, so use it instead of the lights, or leave the lights' jumpers open. Its pins must be in the order GND, VCC, SCL, SDA.</p>
         <h3 style="margin-top:22px">Designing your own board</h3>
         <ul style="padding-left:20px;margin:0">
           <li>42 mm wide, socket on the top edge, knob on the bottom edge.</li>
@@ -270,8 +273,8 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
       </div>
     </div>
     <div class="shots tall">
-      <figure><img src="img/ladder_front.png" alt="KiCad 3D view of the four ladder boards pulled apart: base on the micro:bit, lights, servo" width="700" height="1500" loading="lazy"><figcaption>Front, boards pulled apart</figcaption></figure>
-      <figure><img src="img/ladder_back.png" alt="Drawing of the four ladder boards from the back, with pads, tracks and contact names" width="700" height="1546" loading="lazy"><figcaption>Back side</figcaption></figure>
+      <figure><img src="img/ladder_front.png" alt="KiCad 3D view of the five ladder boards pulled apart: base on the micro:bit, lights, servo, upright servo, screen" width="700" height="1900" loading="lazy"><figcaption>Front, boards pulled apart</figcaption></figure>
+      <figure><img src="img/ladder_back.png" alt="Drawing of the five ladder boards from the back, with pads, tracks and contact names" width="700" height="2083" loading="lazy"><figcaption>Back side</figcaption></figure>
     </div>
   </div>
 </section>
@@ -453,6 +456,7 @@ basic.forever(function () {
       <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/board_2_lights"><b>Ladder 2: lights</b><span>Three LEDs with pin jumpers, KiCad 9</span></a>
       <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/board_3_servo"><b>Ladder 3: servo</b><span>SG90 cut-out and 6 V terminal, KiCad 9</span></a>
       <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/board_4_servo90"><b>Ladder 4: servo 90°</b><span>Board 3 with the servo upright, KiCad 9</span></a>
+      <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/board_5_oled"><b>Ladder 5: screen</b><span>0.96″ OLED 128 × 64, KiCad 9</span></a>
       <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/tile_A_feu"><b>Tile A in KiCad 9</b><span>Traffic light board, passes DRC with 0 errors</span></a>
       <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/tile_B_servo"><b>Tile B in KiCad 9</b><span>Servo board, passes DRC with 0 errors</span></a>
     </div>
@@ -541,9 +545,9 @@ basic.forever(function () {
   // Ladder builder. Units in the drawing are millimetres.
   const C = 26, X0 = 5, X1 = 47, PINS = ['P0', 'P1', 'P2'];
   const SIG = [-16.5, -11, -5.5, 5.5, 11, 16.5];
-  const HT = { base: 13.6, lights: 16, servo: 24, servo90: 38, own: 16 };
-  const NAME = { lights: 'Lights', servo: 'Servo', servo90: 'Servo 90°', own: 'Your board' };
-  const make = k => k === 'lights' ? { k, rg: 'P0', y: 'P1' } : k === 'servo' || k === 'servo90' ? { k, sv: 'P2' } : { k };
+  const HT = { base: 13.6, lights: 16, servo: 24, servo90: 38, oled: 36.8, own: 16 };
+  const NAME = { lights: 'Lights', servo: 'Servo', servo90: 'Servo 90°', oled: 'Screen', own: 'Your board' };
+  const make = k => k === 'lights' ? { k, rg: 'P0', y: 'P1' } : k === 'servo' || k === 'servo90' ? { k, sv: 'P2' } : k === 'oled' ? { k, scl: 'P1', sda: 'P0' } : { k };
   const start = () => [make('lights'), make('servo')];
   let boards = start();
   const $ = id => document.getElementById(id);
@@ -578,6 +582,11 @@ basic.forever(function () {
       `<rect x="13.5" y="24.05" width="20" height="4.4" rx="2" fill="#fafaf5"/><circle cx="33" cy="26.25" r="3.4" fill="#fafaf5"/>` +
       `<circle cx="43.3" cy="11.2" r="3.1" fill="#16324a" stroke="#f3f1e8" stroke-width=".2"/><rect x="40.4" y="1.4" width="6.3" height="5.6" rx=".3" fill="#35a06b"/>` + txt(43.5, 4.9, '6V', 1.8) + diode(45.4, 20.3) +
       [6.76, 9.3, 11.84].map((x, i) => `<rect x="${x - .85}" y="3.75" width="1.7" height="1.7" fill="#e0b04a"/>` + txt(x, 3.1, '−+S'[i], 1.5)).join('') + jump(14.9, 3.7, b.sv, 'Servo'),
+    oled: b => body(36.8, 'var(--tileA)', '#d8efe3') + `<rect x="10.2" y="12.4" width="31.6" height="16.9" rx="2" fill="#082a1f" stroke="#d8efe3" stroke-width=".2"/>` +
+      `<rect x="12.35" y="7.95" width="27.3" height="26.65" rx=".6" fill="#16307a"/><rect x="12.65" y="11.7" width="26.7" height="19.3" fill="#0b0d12"/><rect x="15.15" y="14.6" width="21.7" height="10.9" fill="#05070c" stroke="#39506e" stroke-width=".15"/>` +
+      txt(C, 21.4, '128 × 64', 3.4).replace('#f3f1e8', '#9fe3ff') + ['GND', 'VCC', 'SCL', 'SDA'].map((n, i) => `<circle cx="${22.19 + i * 2.54}" cy="9" r=".75" fill="#e0b04a"/>` + txt(22.19 + i * 2.54, 11.1, n, 1)).join('') +
+      [14.25, 37.75].map(x => `<circle cx="${x}" cy="32.7" r="1.5" fill="#d9dee2"/>`).join('') +
+      jump(10, 3.7, b.scl, 'SCL', ['P2', 'P1', 'P0']).replace(/y="7\.6"/g, 'y="6.95"') + jump(33.8, 3.7, b.sda, 'SDA').replace(/y="7\.6"/g, 'y="6.95"'),
     own: () => body(16, 'rgba(255,255,255,.06)', '#b4cdbf', 'stroke-dasharray="1 .7"') + txt(C, 11.6, 'your own board', 2.2)
   };
   const top = () => {
@@ -589,14 +598,22 @@ basic.forever(function () {
   };
 
   const check = () => {
-    const out = [], use = { P0: [], P1: [], P2: [] };
+    const same = [], out = [], use = { P0: [], P1: [], P2: [] };
     boards.forEach((b, i) => {
       const n = `${NAME[b.k]} (board ${i + 2})`;
       if (b.rg) { use[b.rg].push(['rg', n]); use[b.y].push(['y', n]); }
       if (b.sv) use[b.sv].push(['sv', n]);
+      if (b.scl) { use[b.scl].push(['scl', n]); use[b.sda].push(['sda', n]); if (b.scl === b.sda) same.push(n); }
     });
+    for (const n of same) out.push([1, `${n}: SDA and SCL need two different pins.`]);
     for (const p of PINS) {
-      const kinds = new Set(use[p].map(u => u[0]));
+      const kinds = new Set(use[p].map(u => u[0])), scr = kinds.has('scl') || kinds.has('sda');
+      if (scr) {
+        if (kinds.has('scl') && kinds.has('sda')) { if (!same.length) out.push([1, `${p} is SDA on one screen and SCL on another. Use the same two pins in the same order.`]); }
+        else if (kinds.size > 1) out.push([1, `${p} is used by a screen and a ${kinds.has('sv') ? 'servo' : 'light'}. A screen needs its two pins for itself.`]);
+        else if (use[p].length > 1 && kinds.has('scl')) out.push([0, `${use[p].length} screens share the same two pins: they show the same picture.`]);
+        continue;
+      }
       if (kinds.has('sv') && kinds.size > 1) out.push([1, `${p} drives a servo and a light. The servo signal would make the light flicker and the light would jerk the servo. Move one of them.`]);
       else if (kinds.has('rg') && kinds.has('y')) out.push([1, `${p} drives yellow and red + green. Yellow would light together with red. Move one of them.`]);
       else if (use[p].length > 1) out.push([0, `${p} is shared by ${use[p].length} ${kinds.has('sv') ? 'servos: they move together' : 'light boards: they show the same'}.`]);
@@ -613,7 +630,7 @@ basic.forever(function () {
     $('lad').innerHTML = parts.reverse().join('') + top();
     $('lad').setAttribute('viewBox', `-3 -12 58 ${y + 20}`);
     $('ladList').innerHTML = `<li><b>1 Base</b><span class="note">always on top</span></li>` + boards.map((b, i) =>
-      `<li><b>${i + 2} ${NAME[b.k]}</b>` + (b.rg ? pick(i, 'rg', 'R + G', b.rg) + pick(i, 'y', 'Y', b.y) : '') + (b.sv ? pick(i, 'sv', 'Servo', b.sv) : '') +
+      `<li><b>${i + 2} ${NAME[b.k]}</b>` + (b.rg ? pick(i, 'rg', 'R + G', b.rg) + pick(i, 'y', 'Y', b.y) : '') + (b.sv ? pick(i, 'sv', 'Servo', b.sv) : '') + (b.scl ? pick(i, 'scl', 'SCL', b.scl) + pick(i, 'sda', 'SDA', b.sda) : '') +
       `<button type="button" data-del="${i}" aria-label="Remove board ${i + 2}" style="margin-left:auto;min-height:40px;padding:0 12px">Remove</button></li>`).join('');
     $('ladSay').innerHTML = check().map(([bad, t]) => `<p class="say${bad ? ' bad' : ''}">${t}</p>`).join('');
   };

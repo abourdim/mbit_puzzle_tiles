@@ -28,7 +28,7 @@ logo.src = LOGO; document.querySelectorAll('img.logo').forEach(i => i.src = LOGO
 // ------------------------------------------------------------------ the ladder
 const root = new THREE.Group(); scene.add(root);
 const G = {}, parts = [];
-for (const [n, f] of [['base', 'board_1_base'], ['lights', 'board_2_lights'], ['servo', 'board_3_servo'], ['servo90', 'board_4_servo90']]) { G[n] = new THREE.Group(); G[n].add(K.board(f)); root.add(G[n]); }
+for (const [n, f] of [['base', 'board_1_base'], ['lights', 'board_2_lights'], ['servo', 'board_3_servo'], ['servo90', 'board_4_servo90'], ['oled', 'board_5_oled']]) { G[n] = new THREE.Group(); G[n].add(K.board(f)); root.add(G[n]); }
 // part: appears in step `s` at time `d`, flying in from `from`
 const part = (g, node, x, y, z, s, d, from = [0, 0, 22], o = {}) => { node.position.set(x - 26, -y, z); G[g].add(node); const p = { g, node, home: node.position.clone(), i: ix[s], d, from, ...o }; parts.push(p); return p; };
 const blob = (g, x, y, back, s, d, sx = 1, sy = 1, sz = .7) => { const k = mesh(new THREE.SphereGeometry(1, 20, 12), M.solder); k.scale.set(sx, sy, sz); return part(g, k, x, y, back ? 0 : 1, s, d, null, { grow: [sx, sy, sz] }); };
@@ -57,6 +57,11 @@ function servoBoard(g, s0, dp, cp, tp, sv, rot) {
 const arm1 = servoBoard('servo', 0, [45.4, 13.49], [34.25, 4], [43.5, 4.2], [26, 14.6], 0);
 const arm2 = servoBoard('servo90', 'more', [45.4, 20.29], [43.3, 11.2], [43.5, 4.2], [33, 20.8], Math.PI / 2);
 blob('servo90', 19.4, 4.95, 0, 'more', .2, .75, .95, .55); K.CONT.forEach((x, i) => { blob('servo90', x, 0, 0, 'more', 2.6 + i * .3, .95, 1.15, .6); blob('servo90', x, 0, 1, 'more', 2.6, .95, 1.15, .6); });
+// screen board
+const scrn = K.oled(); part('oled', scrn, 26, 8.3, 1, 'oled', 2.6, [0, 0, 30], { fly: 1.8 }); for (const e of [-3.81, -1.27, 1.27, 3.81]) blob('oled', 26 + e, 8.3, 1, 'oled', 4.6, .85, .85, .9);
+blob('oled', 12.6, 4.95, 0, 'oled', 5.2, .75, .95, .55); blob('oled', 34.5, 4.95, 0, 'oled', 5.8, .75, .95, .55);
+for (const x of [14.25, 37.75]) { part('oled', K.screw(2, 8), x, 32.7, 4.7, 'oled', 4.8, [0, 0, 18], { spin: 1 }); part('oled', K.nut(2), x, 32.7, -1.6, 'oled', 5.2, [0, 0, -14], { spin: 1 }); }
+K.CONT.forEach(x => { blob('oled', x, 0, 0, 'oled', 2, .95, 1.15, .6); blob('oled', x, 0, 1, 'oled', 2, .95, 1.15, .6); });
 // micro:bit
 part('base', K.microbit(), 26, 10.86, 1.05, 'mbit', .4, [0, 0, 34]);
 [4.41, 14.57, 26, 37.43, 47.59].forEach((x, i) => { part('base', K.screw(3, 6), x, 4, 2.75, 'mbit', 2.2 + i * .45, [0, 0, 24], { spin: 1 }); part('base', K.nut(3), x, 4, -2.45, 'mbit', 4.2 + i * .45, [0, 0, -16], { spin: 1 }); });
@@ -105,7 +110,8 @@ const paper = grp([...Array(70)].map((_, i) => { const k = mesh(new THREE.PlaneG
 // ------------------------------------------------------------------ state
 let active = '', cur = 0, t = 0, playing = true, auto = false, hand = 'green'; const V = { gap: 0, flip: 0, dark: 0, mat: -.1, arm: Math.PI / 2, arm2: 0 }; const goal = { ...V };
 const LOOP = [[0, 'g1'], [.3, 'g2'], [.6, 'g3'], [.9, 'g4'], [5, 'y1'], [5.3, 'y2'], [5.6, 'y3'], [7, 'r1'], [7.3, 'r2'], [7.6, 'r3'], [7.9, 'r4']];
-const sim = (s) => { const m = s.run; if (!m) return { l: '' }; if (m === 'loop') { const u = t % 12; let id; for (const [a, i] of LOOP) if (u >= a) id = i; return { l: u < .3 && t > 12 ? '' : u < 5 ? 'g' : u < 5.3 ? '' : u < 7.1 ? 'y' : u < 7.3 ? '' : 'r', open: u > .6 && u < 7.6, id }; } const h = m === 'hand' ? hand : t > .5 ? m : ''; return { l: { red: 'r', green: 'g', yellow: 'y' }[h] || '', open: m === 'hand' ? h === 'green' || (h === 'yellow' && V.wasOpen) : m === 'green', id: '' }; };
+const SCREEN = [[0, 's1'], [.3, 's2'], [.6, 's3'], [.9, 's4'], [5, 's5'], [5.3, 's6'], [5.6, 's7'], [5.9, 's8']];
+const sim = (s) => { const m = s.run; if (!m) return { l: '' }; if (m === 'screen') { const u = t % 10; let id; for (const [a, i] of SCREEN) if (u >= a) id = i; return { l: '', open: u > .3 && u < 5.3, id }; } if (m === 'loop') { const u = t % 12; let id; for (const [a, i] of LOOP) if (u >= a) id = i; return { l: u < .3 && t > 12 ? '' : u < 5 ? 'g' : u < 5.3 ? '' : u < 7.1 ? 'y' : u < 7.3 ? '' : 'r', open: u > .6 && u < 7.6, id }; } const h = m === 'hand' ? hand : t > .5 ? m : ''; return { l: { red: 'r', green: 'g', yellow: 'y' }[h] || '', open: m === 'hand' ? h === 'green' || (h === 'yellow' && V.wasOpen) : m === 'green', id: '' }; };
 const v3 = new THREE.Vector3(), world = (g, x, y, z) => v3.set(x - 26, -y, z).applyMatrix4(G[g].matrixWorld);
 const local = (g, x, y, z) => new THREE.Vector3(x - 26, -y, z).add(G[g].position);
 
@@ -119,14 +125,16 @@ function pose(dt) {
   const aGoal = s.id === 'guard' ? (t % 9 < 4.2 && t > .8 ? Math.PI / 2 + .55 * (1 - Math.cos((t % 9 - .8) * 3.7)) / 2 : Math.PI / 2) : m.open ? Math.PI / 2 : 0; V.arm += clamp(aGoal - V.arm, -3.2 * (dt || 9), 3.2 * (dt || 9));
   // boards
   root.visible = show(); root.rotation.y = V.flip * Math.PI; root.position.z = V.flip * 1;
-  let y = 0; for (const [k, h] of Object.entries(K.BH)) { G[k].position.set(0, -y, 0); y += h + V.gap; }
-  G.lights.visible = G.servo.visible = true; G.servo90.visible = !!s.four;
+  let y = 0; for (const k of s.five ? ['base', 'servo', 'oled', 'lights', 'servo90'] : ['base', 'lights', 'servo', 'servo90', 'oled']) { G[k].position.set(0, -y, 0); y += K.BH[k] + V.gap; }
+  G.lights.visible = !s.five; G.servo.visible = true; G.servo90.visible = !!s.four; G.oled.visible = !!(s.five || s.pic);
   if (s.id === 'click') { const a = ease((t - .6) / 1.6), b = ease((t - 3.4) / 1.6); G.lights.position.z = 26 * (1 - a); const c = ease((t - 2.4) / 1.3); G.servo.position.z = Math.min(1, c * 1.4) * 22 * (1 - b); G.servo.position.y -= 26 * (1 - c); }
   if (s.four) { const a = ease((t - .5) / 1.8); G.servo90.position.z = 30 * (1 - a); G.servo90.position.y -= 8 * (1 - a); }
+  if (s.id === 'oled') { const a = ease((t - .4) / 1.5); G.oled.position.z = 26 * (1 - a); }
   // parts
   for (const p of parts) {
     let vis, k = 1;
     if (p.g === 'servo90') { vis = !!s.four; if (p.grow && t < p.d) vis = false; }
+    else if (p.g === 'oled') { vis = !!(s.five || s.pic); if (s.id === 'oled') { k = (t - p.d) / (p.grow ? .45 : p.fly || 1.1); vis = k > 0; } }
     else if (all) vis = !s.bare; else if (p.i < cur) vis = true; else if (p.i > cur) vis = false; else { k = (t - p.d) / (p.grow ? .45 : p.fly || 1.1); vis = k > 0; }
     if (p.until !== undefined) { if (cur === p.until) { k = 1; vis = t < 2; if (t > 1.2) k = 1 - (t - 1.2) / .8; } else if (cur > p.until || all) vis = false; }
     if (s.gap && p.grow && Math.abs(p.home.y) < .01) vis = false; p.node.visible = vis; if (!vis) continue; const e = ease(k);
@@ -135,6 +143,7 @@ function pose(dt) {
     if (p.legs) p.node.userData.legs(p.i === cur && !all && t < p.legs ? 1 : 0);
   }
   arm1.visible = !(s.noarm && s.id !== 'guard'); arm2.visible = !s.noarm; arm1.rotation.z = V.arm; arm2.rotation.z = V.arm - Math.PI / 2;
+  scrn.userData.show(!s.run || (s.id === 'oled' && t < 6.4) ? '' : m.open ? 'GO!' : 'STOP');
   // lights
   for (const k in glow) { const [sp, pl] = glow[k], on = m.l === k ? 1 : 0; glow[k][2] = lerp(glow[k][2], on, dt ? 1 - Math.exp(-dt * 16) : 1); const a = glow[k][2]; LED[k].userData.mat.emissiveIntensity = .1 + a * 2.2; sp.material.opacity = a * .85; sp.scale.setScalar(.01 + a * 30); pl.intensity = a * 120; }
   hemi.intensity = lerp(1.25, 1.1, V.dark); sun.intensity = lerp(1.9, 1.2, V.dark); scene.environmentIntensity = lerp(.55, .3, V.dark); scene.background.lerpColors(LIGHT, DARK, V.dark);
@@ -180,7 +189,7 @@ let tags = [];
 function go(i, first) {
   cur = clamp(i, 0, STEPS.length - 1); t = 0; const s = STEPS[cur]; hush();
   $('#count').textContent = `Step ${cur + 1} of ${STEPS.length}`; $('#title').textContent = s.title; $('#text').textContent = s.text;
-  $('#extra').innerHTML = (s.warn ? `<p class="warn"><b>Careful</b>${esc(s.warn)}</p>` : '') + (s.blocks ? `<div class="blocks">${s.blocks.map(block).join('')}</div>` : '') + (s.list ? `<ul class="list">${s.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
+  $('#extra').innerHTML = (s.warn ? `<p class="warn"><b>Careful</b>${esc(s.warn)}</p>` : '') + (s.copy || []).map(c => `<p class="cp"><code>${esc(c)}</code><button type="button">Copy</button></p>`).join('') + (s.blocks ? `<div class="blocks">${s.blocks.map(block).join('')}</div>` : '') + (s.list ? `<ul class="list">${s.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
     + (s.hand ? `<div class="hand"><button data-h="green" class="g">Green</button><button data-h="yellow" class="y">Yellow</button><button data-h="red" class="r">Red</button></div><table class="pins"><tr><th>P0</th><td id="p0"></td></tr><tr><th>P1</th><td id="p1"></td></tr><tr><th>P2</th><td id="p2"></td></tr></table>` : '')
     + (s.link ? `<p><a class="btn" href="https://makecode.microbit.org" target="_blank" rel="noopener">Open MakeCode</a></p>` : '') + (s.tips ? `<ul class="tips">${s.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
   $('#scroll').scrollTop = 0; active = '-'; $('#now').hidden = true; document.querySelectorAll('#chaps button').forEach((b, k) => { b.toggleAttribute('aria-current', k === s.ch); b.classList.toggle('done', k < s.ch); }); if (!first) $('#chaps button[aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -188,6 +197,7 @@ function go(i, first) {
   $('#tags').innerHTML = ''; tags = [...(s.labels || []), ...(s.tray ? trayL.map(l => [l[0], null, l[1], l[2], l[3]]) : [])].map(l => { const e = document.createElement('span'); e.className = 'tag'; e.textContent = l[0]; $('#tags').append(e); return [e, ...l.slice(1)]; });
   if (s.guard) { const e = document.createElement('span'); e.className = 'tag big'; $('#tags').append(e); tags.push([e, 'servo', 40, -9, 8]); }
   if (s.hand) { const hs = () => { document.querySelectorAll('.hand button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === hand)); $('#p0').textContent = { green: '0, green is on', yellow: 'listening, both off', red: '1, red is on' }[hand]; $('#p1').textContent = hand === 'yellow' ? '1, yellow is on' : '0, yellow is off'; $('#p2').textContent = { green: 'servo at 90, barrier open', yellow: 'servo stays where it is', red: 'servo at 0, barrier closed' }[hand]; }; hs(); $('.hand').onclick = e => { const b = e.target.closest('button'); if (b) { hand = b.dataset.h; hs(); } }; }
+  document.querySelectorAll('.cp').forEach(p => { const [c, b] = p.children; b.onclick = async () => { try { await navigator.clipboard.writeText(c.textContent); b.textContent = 'Copied'; } catch { const r = document.createRange(); r.selectNodeContents(c); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Selected'; } }; });
   history.replaceState(null, '', '#' + s.id); aim(first); setPlay(true); if (talk) say();
 }
 const next = () => go(cur === STEPS.length - 1 ? 0 : cur + 1);

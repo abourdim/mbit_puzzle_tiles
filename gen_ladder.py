@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-micro:bit ladder: 4 generic boards that chain downwards (KiCad pcbnew API).
+micro:bit ladder: 5 generic boards that chain downwards (KiCad pcbnew API).
 
   board_1_base   : screws onto the micro:bit V2's 5 rings (M3)
   board_2_lights : 3x 5 mm LED, pins chosen with solder jumpers
   board_3_servo  : SG90 screwed into a cut-out, own 6 V terminal, pin by jumper
   board_4_servo90: the same with the servo upright, at 90 degrees
+  board_5_oled   : 0.96 inch 128x64 SSD1306 I2C screen, SDA and SCL by jumper
 
 Both servo boards have a Schottky diode (1N5819) in series with the battery's +,
 so swapped battery wires do nothing instead of killing the servo and capacitor.
@@ -38,7 +39,7 @@ JOINT = [(-16.5, "GND"), (-11.0, "P0"), (-5.5, "P1"),
 BUS = [(CX + dx, net) for dx, net in JOINT]
 WIDTH = {"GND": 0.6, "3V": 0.5, "P0": 0.3, "P1": 0.3, "P2": 0.3}
 
-BASE_H, LIGHTS_H, SERVO_H, SERVO90_H = 13.6, 16.0, 24.0, 38.0      # y of each board's bottom seam
+BASE_H, LIGHTS_H, SERVO_H, SERVO90_H, OLED_H = 13.6, 16.0, 24.0, 38.0, 36.8      # y of each board's bottom seam
 
 
 class Ladder(g.Builder):
@@ -93,6 +94,17 @@ class Ladder(g.Builder):
                 pad.SetPos0(VECTOR2I(FromMM(px), FromMM(py)))
             pad.SetNet(self.net(net))
         self.board.Add(fp)
+
+    def window(self, x0, y0, x1, y1, q):
+        """Rectangular cut-out with rounded corners."""
+        self.edge_line((x0 + q, y0), (x1 - q, y0))
+        self.corner(x1 - q, y0 + q, q, "tr")
+        self.edge_line((x1, y0 + q), (x1, y1 - q))
+        self.corner(x1 - q, y1 - q, q, "br")
+        self.edge_line((x1 - q, y1), (x0 + q, y1))
+        self.corner(x0 + q, y1 - q, q, "bl")
+        self.edge_line((x0, y1 - q), (x0, y0 + q))
+        self.corner(x0 + q, y0 + q, q, "tl")
 
     def bus_names(self, y, layer, size=0.9):
         for x, net in BUS:
@@ -326,22 +338,12 @@ def servo90(b: Ladder):
     b.joint_edge(h, socket=False)
     b.edge_line((X0, h), (X0, 0))
 
-    def window(x0, y0, x1, y1, q):
-        b.edge_line((x0 + q, y0), (x1 - q, y0))
-        b.corner(x1 - q, y0 + q, q, "tr")
-        b.edge_line((x1, y0 + q), (x1, y1 - q))
-        b.corner(x1 - q, y1 - q, q, "br")
-        b.edge_line((x1 - q, y1), (x0 + q, y1))
-        b.corner(x0 + q, y1 - q, q, "bl")
-        b.edge_line((x0, y1 - q), (x0, y0 + q))
-        b.corner(x0 + q, y0 + q, q, "tl")
-
     # board 3's cut-out turned 90 degrees: shaft at the bottom. Right of the middle,
     # so the upper ear screw sits beside the socket and the board can stay short
     sx, sy = 33.0, 20.8
-    window(sx - g.SV_H / 2, sy - g.SV_W / 2, sx + g.SV_H / 2, sy + g.SV_W / 2, g.SV_R)
+    b.window(sx - g.SV_H / 2, sy - g.SV_W / 2, sx + g.SV_H / 2, sy + g.SV_W / 2, g.SV_R)
     b.servo_fp("SV1", sx, sy).SetOrientationDegrees(180 + 90)
-    window(8.6, 11.2, 23.5, 33.0, 2.0)               # only to save weight
+    b.window(8.6, 11.2, 23.5, 33.0, 2.0)               # only to save weight
 
     servo_plug(b)
     servo_power(b, 43.5, 5.47, 43.3, 12.45, 45.4, 24.1)
@@ -379,10 +381,88 @@ def servo90(b: Ladder):
     b.text("4 SERVO 90", 15.5, 34.5, 1.0, layer=BS, bold=True)
 
 
+# ============================================================= board 5: screen
+OLED_MODEL = "${KIPRJMOD}/../3dmodels/oled_096.step"
+
+
+def oled(b: Ladder):
+    """0.96 inch module, 27.3 x 27.8 mm, 4-pin row 1.5 mm from its top edge, M2
+    holes 1.9 mm from its edges (same module as github.com/abourdim/oled_boards)."""
+    h = OLED_H
+    b.joint_edge(0.0, socket=True)
+    b.edge_line((X1, 0), (X1, h))
+    b.joint_edge(h, socket=False)
+    b.edge_line((X0, h), (X0, 0))
+    b.window(10.2, 12.4, 41.8, 29.3, 2.0)            # behind the screen, saves weight
+
+    py = 8.3                                         # just below the socket
+    j1 = b.footprint("Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical",
+                     "J1", CX - 3.81, py, rot=90, value="OLED 0.96in 128x64")
+    b.set_model(j1, OLED_MODEL)
+    for i, n in enumerate(("GND", "3V", "SCL", "SDA")):
+        b.setnet(j1, i + 1, n)
+    for i, x in enumerate((CX - 11.75, CX + 11.75)):
+        fp = pcbnew.FootprintLoad(os.path.join(g.FP_LIB, "MountingHole.pretty"),
+                                  "MountingHole_2.2mm_M2")
+        fp.SetReference(f"H{i + 1}")
+        fp.Reference().SetVisible(False)
+        fp.Value().SetVisible(False)
+        fp.SetAttributes(pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
+        fp.SetPosition(g.P(x, py - 1.5 + 27.8 - 1.9))
+        b.board.Add(fp)
+    b.jumper("JP1", 12.6, 4.9, ("P2", "P1", "P0"), "SCL")
+    b.jumper("JP2", 36.4, 4.9, ("P0", "P1", "P2"), "SDA")
+
+    # bus (B.Cu) in the two side rails
+    b.track([(9.5, 0), (9.5, 2.2), (6.2, 5.5), (6.2, 33.5), (9.5, h)], "GND", B, 0.6)
+    b.track([(15.0, 0), (15.0, 10.4), (8.6, 10.4), (8.0, 11.0), (8.0, 34.0), (9.3, 35.3),
+             (14.3, 35.3), (15.0, 36.0), (15.0, h)], "P0", B, 0.3)
+    b.track([(20.5, 0), (20.5, 11.05), (9.8, 11.05), (9.2, 11.65), (9.2, 29.2), (9.95, 29.95),
+             (19.7, 29.95), (20.5, 30.75), (20.5, h)], "P1", B, 0.3)
+    b.track([(31.5, 0), (31.5, 5.0), (32.6, 6.1), (32.6, 11.7), (42.2, 11.7), (42.8, 12.3),
+             (42.8, 29.2), (42.05, 29.95), (32.3, 29.95), (31.5, 30.75), (31.5, h)],
+            "P2", B, 0.3)
+    b.track([(37.0, 0), (37.0, 10.4), (43.5, 10.4), (44.1, 11.0), (44.1, 33.9), (42.7, 35.3),
+             (37.7, 35.3), (37.0, 36.0), (37.0, h)], "3V", B, 0.4)
+    b.track([(42.5, 0), (42.5, 2.2), (45.8, 5.5), (45.8, 33.5), (42.5, h)], "GND", B, 0.6)
+    b.track([(9.5, h), (9.5, 36.0), (10.4, 35.1), (41.6, 35.1), (42.5, 36.0), (42.5, h)],
+            "GND", F, 0.5)
+    # P0, P1, P2 to both jumpers: three lanes below the pins (F.Cu)
+    for net, y, xl, xv, xr in (("P0", 10.4, 14.5, 15.0, 34.5), ("P1", 11.05, 12.6, 20.5, 36.4),
+                               ("P2", 11.7, 10.7, 32.6, 38.3)):
+        b.track([(xl, 5.6), (xl, y), (xr, y), (xr, 5.6)], net, F)
+        b.via(xv, y, net)
+    # jumper bars -> screen
+    b.track([(12.6, 4.2), (17.5, 4.2), (17.5, 9.1), (18.15, 9.75), (26.7, 9.75), (27.27, 9.18),
+             (27.27, py)], "SCL", F)
+    b.track([(36.4, 4.2), (32.6, 4.2), (32.6, 7.0), (31.3, py), (29.81, py)], "SDA", F)
+    # power
+    b.via(9.5, 2.2, "GND")
+    b.track([(9.5, 2.2), (18.6, 2.2), (19.2, 2.8), (19.2, 7.6), (19.9, py), (22.19, py)],
+            "GND", F, 0.4)
+    b.via(37.0, 2.2, "3V")
+    b.track([(37.0, 2.2), (31.2, 2.2), (30.6, 2.8), (30.6, 5.6)], "3V", F, 0.4)
+    b.via(30.6, 5.6, "3V")
+    b.track([(30.6, 5.6), (30.6, 6.1), (31.4, 6.9), (31.4, 9.2), (30.85, 9.75), (25.4, 9.75),
+             (24.73, 9.08), (24.73, py)], "3V", B, 0.4)
+
+    for x0, names in ((10.7, ("P2", "P1", "P0")), (34.5, ("P0", "P1", "P2"))):
+        for i, t in enumerate(names):
+            b.text(t, x0 + 1.9 * i, 6.75, 0.8)
+    b.text("SCL: P1", 12.6, 2.95, 0.9, bold=True)
+    b.text("SDA: P0", 36.4, 2.95, 0.9, bold=True)
+    for i, t in enumerate(("GND", "VCC", "SCL", "SDA")):
+        for layer in (FS, BS):
+            b.text(t, CX - 3.81 + 2.54 * i, 11.0, 0.8, layer=layer, bold=True)
+    b.bus_names(h - 1.9, BS, 0.8)
+    b.text("5 OLED 128x64", CX, 32.0, 1.0, layer=BS, bold=True)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     for name, build in (("board_1_base", base), ("board_2_lights", lights),
-                        ("board_3_servo", servo), ("board_4_servo90", servo90)):
+                        ("board_3_servo", servo), ("board_4_servo90", servo90),
+                        ("board_5_oled", oled)):
         b = Ladder().at(0)
         build(b)
         b.save(os.path.join(out, name, name + ".kicad_pcb"))
@@ -392,6 +472,7 @@ def main():
     lights(b.at(BASE_H + gap))
     servo(b.at(BASE_H + LIGHTS_H + 2 * gap))
     servo90(b.at(BASE_H + LIGHTS_H + SERVO_H + 3 * gap))
+    oled(b.at(BASE_H + LIGHTS_H + SERVO_H + SERVO90_H + 4 * gap))
     b.save(os.path.join(out, "ladder_preview", "ladder_preview.kicad_pcb"))
 
 

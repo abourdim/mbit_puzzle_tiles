@@ -10,11 +10,11 @@ servo and micro:bit, and program it with blocks.
 Small PCBs that fit together like jigsaw pieces and are soldered across
 castellated half-holes, to make one bigger board.
 
-Two versions: a **ladder** of 4 generic boards that you can keep extending, and a compact **two-tile** version.
+Two versions: a **ladder** of 5 generic boards that you can keep extending, and a compact **two-tile** version.
 
-## The ladder: 4 generic boards
+## The ladder: 5 generic boards
 
-![The four ladder boards](png/ladder_front.png)
+![The five ladder boards](png/ladder_front.png)
 
 Boards that chain downwards, all with the same joint, so you can keep adding boards at the bottom.
 
@@ -24,6 +24,7 @@ Boards that chain downwards, all with the same joint, so you can keep adding boa
 | `board_2_lights/` | Red, yellow and green LED | 42 × 16 mm | 1.2 g |
 | `board_3_servo/` | SG90 in a cut-out, servo plug, its own 6 V terminal | 42 × 24 mm | 1.3 g |
 | `board_4_servo90/` | The same as board 3, with the servo upright (90°) | 42 × 38 mm | 1.8 g |
+| `board_5_oled/` | 0.96" OLED screen, 128 × 64, SDA and SCL by jumper | 42 × 37 mm | 1.9 g |
 
 Sizes leave out the knob. Order all boards **1.0 mm thick** with **castellated holes**.
 
@@ -39,6 +40,7 @@ to **one** pad with a blob of solder. Nothing works until you do. For the progra
 | Lights, `R+G` | P0 |
 | Lights, `Y` | P1 |
 | Servo | P2 |
+| Screen, `SDA` and `SCL` (instead of the lights) | P0 and P1 |
 
 **How many boards?** As many as you like, but they share three signal pins. Two boards on the same pin do the same
 thing. Don't solder a servo to the same pin as a light. Support long ladders with a backing plate, because the seams
@@ -54,7 +56,34 @@ stripe to the letter K, away from the terminal. It takes about 0.4 to 0.6 V, so 
 alkaline batteries. Rechargeable AA cells (4 × 1.2 V) leave only about 4.4 V, a little under the 4.8 V the SG90 is rated for. The
 two-tile version has no diode.
 
-Made by `gen_ladder.py`. `ladder_preview/` shows the four boards together and is not for ordering.
+**Screen.** Board 5 holds the usual 0.96" 128 × 64 SSD1306 I2C module (27.3 × 27.8 mm, pins in the order **GND VCC SCL SDA**,
+the same one as in [oled_boards](https://github.com/abourdim/oled_boards)). Some modules start with VCC: they don't fit. Solder it on its
+pin header and hold it with two M2 screws. It relies on the module's own I2C pull-up resistors, which almost all modules have.
+
+- The ladder doesn't carry the micro:bit's own I2C pins (P19, P20), so the jumpers choose two of P0, P1 and P2. Default: `SDA` on P0,
+  `SCL` on P1, and the servo stays on P2.
+- The lights use P0 and P1 too. Use the screen instead of board 2, or leave the lights' jumpers open.
+- Put it below a servo board, so the barrier doesn't hide it.
+
+In MakeCode (micro:bit V2), add two extensions by their address: `https://github.com/tinkertanker/pxt-oled-ssd1306` draws on the
+screen, `https://github.com/bsiever/microbit-pxt-i2cpins` moves I2C to other pins. Set the pins before `OLED.init`:
+
+```javascript
+i2crr.setI2CPins(DigitalPin.P0, DigitalPin.P1)   // SDA, SCL
+OLED.init(128, 64)
+basic.forever(function () {
+    OLED.clear()
+    pins.servoWritePin(AnalogPin.P2, 90)
+    OLED.writeStringNewLine("GO!")
+    basic.pause(5000)
+    OLED.clear()
+    pins.servoWritePin(AnalogPin.P2, 0)
+    OLED.writeStringNewLine("STOP")
+    basic.pause(5000)
+})
+```
+
+Made by `gen_ladder.py`. `ladder_preview/` shows the five boards together and is not for ordering.
 
 ---
 
@@ -192,7 +221,7 @@ The screws and nuts weigh more than both boards, so they matter most. Calculated
 | `tile_A_feu/` | Tile A board |
 | `tile_B_servo/` | Tile B board |
 | `lesson/` | Source of the 3D lesson; `build.py` writes `docs/learn.html` |
-| `3dmodels/` | Simplified micro:bit V2, M3 screw + nut and SG90 servo 3D models, and the scripts that make them |
+| `3dmodels/` | Simplified micro:bit V2, M3 screw + nut, SG90 servo and OLED 3D models, and the scripts that make them |
 | `preview/` | Both tiles side by side (preview only, not for ordering) |
 | `png/` | Rendered previews |
 
