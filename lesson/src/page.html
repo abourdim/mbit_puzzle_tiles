@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle ladder 3D lesson, Workshop DIY</title>
+<meta name="description" content="A 3D lesson for kids: click the puzzle boards together, solder them, mount the servo and micro:bit, and program a traffic light with a barrier in MakeCode.">
+<style>
+@font-face{font-family:"Hanken Grotesk";font-weight:400 800;font-display:swap;src:url(%FONT%) format("woff2")}
+:root{--bg:#ecebe6;--ink:#17181a;--soft:#55575a;--line:#d6d4cc;--card:#fff;--acc:#ffd400;--blue:#2f62d6;--green:#1f9d55;--red:#d8352c;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 "Hanken Grotesk",system-ui,sans-serif;display:grid;height:100dvh;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 420px;overflow:hidden}
+button,a.btn{font:700 17px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:8px 18px;background:var(--card);border-bottom:1px solid var(--line);z-index:2}
+header .logo{height:58px;width:auto;display:block}
+.brand{line-height:1.2;flex:none}
+.brand small{display:block;font-size:13px;color:var(--soft)}
+.brand a{color:inherit;font-weight:800;text-decoration:none;border-bottom:3px solid var(--acc)}
+#chaps{display:flex;gap:6px;margin-left:auto;overflow-x:auto;scrollbar-width:none;padding:4px}
+#chaps button{display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 14px 0 7px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:15px}
+#chaps i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bg);font-style:normal}
+#chaps .done i{background:var(--acc)}
+#chaps [aria-current]{background:var(--acc);border-color:var(--acc)}#chaps [aria-current] i{background:#fff}
+#stage{position:relative;overflow:hidden}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-50%);background:#fff;color:var(--ink);font-weight:700;font-size:15px;line-height:1.2;padding:4px 9px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px #0004;transition:opacity .25s}
+.tag.big{background:var(--green);color:#fff;font-size:17px;padding:7px 13px}.tag.no{background:var(--red)}
+#now{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:18px;font-weight:600;padding:9px 14px;width:max-content;box-shadow:0 2px 8px #0005}#now[hidden]{display:none}
+#tools{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;right:12px}
+#tools button{min-height:44px;padding:0 15px;border-radius:999px;border:0;background:#fffffff0;color:var(--ink);font-size:15px;box-shadow:0 1px 4px #0003}
+#tools [aria-pressed=true]{background:var(--acc)}
+#card{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#prog{height:6px;background:var(--bg)}#bar{height:100%;background:var(--acc);transition:width .4s}
+#scroll{flex:1;overflow-y:auto;padding:22px 24px 10px}
+#count{font-size:14px;color:var(--soft);margin:0 0 4px}
+h1{font-size:30px;line-height:1.12;margin:0 0 12px;text-wrap:balance}
+#text{font-size:19px;margin:0 0 16px}
+.list{list-style:none;margin:0 0 16px;padding:0}.list li{padding:8px 0;border-bottom:1px solid var(--line)}.list li:last-child{border:0}
+.tips{margin:0 0 14px;padding-left:20px;color:var(--soft);font-size:16px}.tips li{margin:5px 0}
+.warn{background:#fdeceb;color:#7d1710;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:17px}.warn b{display:block}
+a.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;padding:15px 20px;border-radius:999px}
+nav.go{display:flex;gap:10px;padding:12px 24px 18px;border-top:1px solid var(--line)}
+nav.go button{min-height:56px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:0 22px;font-size:19px}
+nav.go #next{flex:1;background:var(--acc);border-color:var(--acc)}nav.go button:disabled{opacity:.35;cursor:default}
+.blocks{margin:0 0 16px;font-size:15.5px;line-height:1.25;font-weight:600;overflow-x:auto}
+.bk{color:#fff;background:var(--k);border-radius:5px;padding:5px 10px;margin:1px 0;width:max-content;max-width:100%;transition:box-shadow .15s}
+.bk b{display:inline-block;background:#fff;color:#17181a;border-radius:99px;padding:1px 9px;font-weight:700;margin:1px 0}
+.bk.pin{--k:#b22222}.bk.fn{--k:#3455db}.bk.basic{--k:#1473d6}.bk.loop{--k:#0b7f3a}.bk.vars{--k:#c2331c}
+.bk.wrap{padding:0;background:none;width:auto;margin-bottom:10px}.bk .hd{background:var(--k);border-radius:8px 8px 8px 0;padding:8px 11px;width:max-content;min-width:170px}
+.bk .in{border-left:12px solid var(--k);padding:1px 0 1px 1px}.bk .ft{background:var(--k);height:12px;width:170px;border-radius:0 0 8px 8px}
+.bk.on{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--acc);position:relative;z-index:1}.in .bk{margin-left:4px}.in .bk.on{margin-left:8px}
+.hand{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.hand button{min-height:64px;border:4px solid transparent;border-radius:16px;color:#fff;font-size:18px}.hand .g{background:#187c43}.hand .r{background:var(--red)}.hand .y{background:#ffc400;color:var(--ink)}
+.hand [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px #fff}
+.pins{border-collapse:collapse;width:100%}.pins th,.pins td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}.pins th{width:52px}
+dialog{border:0;padding:0;margin:auto;background:var(--card);border-radius:28px;width:min(560px,calc(100vw - 32px));text-align:center;color:var(--ink);box-shadow:0 20px 70px #0006}
+dialog::backdrop{background:#17181a8c}
+dialog div{padding:38px 28px 32px}
+dialog .logo{width:min(360px,80%);height:auto;display:block;margin:0 auto 10px}
+dialog .pb{margin:0 0 22px;font-size:16px;color:var(--soft)}dialog .pb a{color:var(--ink);font-weight:800;font-size:21px;text-decoration:none;border-bottom:4px solid var(--acc)}
+dialog h2{font-size:30px;line-height:1.1;margin:0 0 8px;text-wrap:balance}dialog p{margin:0 0 22px}
+#start{min-height:60px;padding:0 46px;font-size:22px;border:0;border-radius:999px;background:var(--acc);color:var(--ink)}
+@media (max-width:1180px){#chaps button{padding:0 12px 0 6px}body{grid-template-columns:minmax(0,1fr) 370px}}
+@media (max-width:860px){
+body{font-size:17px;grid-template:auto 46% minmax(0,1fr)/minmax(0,1fr)}
+header{flex-wrap:wrap;gap:4px 12px;padding:6px 12px 4px}header .logo{height:42px}.brand{flex:1}
+#chaps{order:3;width:100%;margin:0;padding:2px 0 4px;justify-content:space-between}#chaps button{min-height:44px;min-width:44px;justify-content:center;font-size:0;gap:0;padding:0 7px}#chaps i{font-size:15px}#chaps [aria-current]{font-size:15px;gap:7px;padding-right:14px}#chaps i{width:24px;height:24px}
+#card{border:0;border-top:1px solid var(--line)}#scroll{padding:12px 16px 6px}h1{font-size:23px;margin-bottom:6px}#text{font-size:17px;margin-bottom:12px}
+nav.go{padding:8px 16px 10px}nav.go button{min-height:50px;font-size:17px}
+#tools{left:8px;bottom:8px;right:8px}#tools button{padding:0 12px;font-size:14px}.tag{font-size:13px;padding:3px 7px}.tag.big{font-size:14px}
+}
+@media (max-width:860px) and (orientation:landscape){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 46%}header{flex-wrap:nowrap}#chaps{order:0;width:auto;margin-left:auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" alt="Workshop DIY" width="108" height="58">
+  <div class="brand"><small>powered by</small><a href="https://workshop-diy.org">workshop-diy.org</a></div>
+  <nav id="chaps" aria-label="Chapters"></nav>
+</header>
+<div id="stage">
+  <canvas id="cv" role="img" aria-label="3D view of the step described next to it"></canvas>
+  <div id="tags" aria-hidden="true"></div>
+  <div id="now" aria-hidden="true" hidden></div>
+  <div id="tools"><button id="play">Pause</button><button id="again">Watch again</button><button id="talk" aria-pressed="false">Read to me</button><button id="auto" aria-pressed="false">Auto next</button></div>
+</div>
+<main id="card">
+  <div id="prog"><div id="bar"></div></div>
+  <div id="scroll" aria-live="polite"><p id="count"></p><h1 id="title"></h1><p id="text"></p><div id="extra"></div></div>
+  <nav class="go" aria-label="Steps"><button id="prev">Back</button><button id="next">Next</button></nav>
+</main>
+<dialog id="splash" aria-labelledby="sh"><div>
+  <img class="logo" alt="Workshop DIY" width="360" height="193">
+  <p class="pb">powered by <a href="https://workshop-diy.org">workshop-diy.org</a></p>
+  <h2 id="sh">Build a puzzle traffic light</h2>
+  <p>Click it, solder it, program it. An adult helps with the soldering.</p>
+  <button id="start" autofocus>Start</button>
+</div></dialog>
+<script>%JS%</script>
+</body>
+</html>

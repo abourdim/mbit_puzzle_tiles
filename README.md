@@ -1,21 +1,29 @@
+<a href="https://workshop-diy.org"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/logo_wdiy_white.svg"><img src="docs/img/logo_wdiy.svg" alt="Workshop DIY" width="200"></picture></a>
+
+powered by [workshop-diy.org](https://workshop-diy.org)
+
 # micro:bit puzzle tiles: traffic light + servo barrier
+
+**For kids: [the 3D lesson](https://abourdim.github.io/mbit_puzzle_tiles/learn.html)** shows how to click the boards together, solder, mount the
+servo and micro:bit, and program it with blocks.
 
 Small PCBs that fit together like jigsaw pieces and are soldered across
 castellated half-holes, to make one bigger board.
 
-Two versions: a **ladder** of 3 generic boards that you can keep extending, and a compact **two-tile** version.
+Two versions: a **ladder** of 4 generic boards that you can keep extending, and a compact **two-tile** version.
 
-## The ladder: 3 generic boards
+## The ladder: 4 generic boards
 
-![The three ladder boards](png/ladder_front.png)
+![The four ladder boards](png/ladder_front.png)
 
-Three boards that chain downwards, all with the same joint, so you can keep adding boards at the bottom.
+Boards that chain downwards, all with the same joint, so you can keep adding boards at the bottom.
 
 | Board | What it does | Size | Bare weight (calculated) |
 |---|---|---|---|
 | `board_1_base/` | Screws onto the micro:bit V2's 5 rings | 50 × 12 mm | 1.0 g |
 | `board_2_lights/` | Red, yellow and green LED | 42 × 16 mm | 1.2 g |
 | `board_3_servo/` | SG90 in a cut-out, servo plug, its own 6 V terminal | 42 × 24 mm | 1.3 g |
+| `board_4_servo90/` | The same as board 3, with the servo upright (90°) | 42 × 38 mm | 1.8 g |
 
 Sizes leave out the knob. Order all boards **1.0 mm thick** with **castellated holes**.
 
@@ -36,11 +44,17 @@ to **one** pad with a blob of solder. Nothing works until you do. For the progra
 thing. Don't solder a servo to the same pin as a light. Support long ladders with a backing plate, because the seams
 are weak against bending.
 
-**Assembly.** Solder the joints first, then the resistors, LEDs, capacitor, plug and terminal, then screw in the
-servo (two M2 × 8 mm screws and nuts). The parts are the same as in the parts list below.
+**Assembly.** Solder the joints first, then the resistors, LEDs, diode, capacitor, plug and terminal, then screw
+in the servo (two M2 × 8 mm screws and nuts). The parts are the same as in the parts list below, plus the diode.
 **Never connect the 6 V pack to 3V.**
 
-Made by `gen_ladder.py`. `ladder_preview/` shows the three boards together and is not for ordering.
+**Protection diode.** Both servo boards have D1, a **1N5819** Schottky diode (40 V, 1 A, through-hole, DO-41), in series
+with the battery's +. If the battery wires are swapped, no current flows and the servo and capacitor are safe. Turn its
+stripe to the letter K, away from the terminal. It takes about 0.4 to 0.6 V, so the servo gets about 5.5 V from 4 fresh AA
+alkaline batteries. Rechargeable AA cells (4 × 1.2 V) leave only about 4.4 V, a little under the 4.8 V the SG90 is rated for. The
+two-tile version has no diode.
+
+Made by `gen_ladder.py`. `ladder_preview/` shows the four boards together and is not for ordering.
 
 ---
 
@@ -177,6 +191,7 @@ The screws and nuts weigh more than both boards, so they matter most. Calculated
 | `gen_tiles.py` | Generator script (KiCad 9 `pcbnew` Python API). Change a number, run it again. |
 | `tile_A_feu/` | Tile A board |
 | `tile_B_servo/` | Tile B board |
+| `lesson/` | Source of the 3D lesson; `build.py` writes `docs/learn.html` |
 | `3dmodels/` | Simplified micro:bit V2, M3 screw + nut and SG90 servo 3D models, and the scripts that make them |
 | `preview/` | Both tiles side by side (preview only, not for ordering) |
 | `png/` | Rendered previews |

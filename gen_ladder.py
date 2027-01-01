@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """
-micro:bit ladder: 3 generic boards that chain downwards (KiCad pcbnew API).
+micro:bit ladder: 4 generic boards that chain downwards (KiCad pcbnew API).
 
   board_1_base   : screws onto the micro:bit V2's 5 rings (M3)
   board_2_lights : 3x 5 mm LED, pins chosen with solder jumpers
   board_3_servo  : SG90 screwed into a cut-out, own 6 V terminal, pin by jumper
+  board_4_servo90: the same with the servo upright, at 90 degrees
+
+Both servo boards have a Schottky diode (1N5819) in series with the battery's +,
+so swapped battery wires do nothing instead of killing the servo and capacitor.
 
 Every board is 42 mm wide at the joint and hands on the same 6 contacts:
 GND P0 P1 P2 3V GND. Socket on the top edge, knob on the bottom edge, so any
@@ -34,7 +38,7 @@ JOINT = [(-16.5, "GND"), (-11.0, "P0"), (-5.5, "P1"),
 BUS = [(CX + dx, net) for dx, net in JOINT]
 WIDTH = {"GND": 0.6, "3V": 0.5, "P0": 0.3, "P1": 0.3, "P2": 0.3}
 
-BASE_H, LIGHTS_H, SERVO_H = 13.6, 16.0, 24.0      # y of each board's bottom seam
+BASE_H, LIGHTS_H, SERVO_H, SERVO90_H = 13.6, 16.0, 24.0, 38.0      # y of each board's bottom seam
 
 
 class Ladder(g.Builder):
@@ -221,6 +225,45 @@ def lights(b: Ladder):
     b.text("2 LIGHTS", 13.0, 5.5, 1.2, layer=BS, bold=True)
 
 
+# ================================================== shared by both servo boards
+def servo_plug(b: Ladder):
+    """Top left corner: servo plug, pin jumper, and P0/P1/P2 to the jumper."""
+    # 1 GND (brown), 2 V+ (red), 3 signal (orange)
+    j1 = b.footprint("Connector_PinHeader_2.54mm", "PinHeader_1x03_P2.54mm_Vertical",
+                     "J1", 6.76, 4.6, rot=90, value="SERVO")
+    for i, n in enumerate(("GND", "VS", "SIG")):
+        b.setnet(j1, i + 1, n)
+    b.jumper("JP1", 17.5, 4.9, ("P0", "P1", "P2"), "SIG")
+    b.track([(17.5, 4.2), (12.24, 4.2), (11.84, 4.6)], "SIG", F)
+    b.via(15.0, 6.6, "P0")
+    b.track([(15.0, 6.6), (15.6, 6.0), (15.6, 5.6)], "P0", F)
+    b.via(20.5, 6.6, "P1")
+    b.track([(20.5, 6.6), (17.9, 6.6), (17.5, 6.2), (17.5, 5.6)], "P1", F)
+    b.via(21.9, 5.6, "P2")
+    b.track([(21.9, 5.6), (19.4, 5.6)], "P2", F)
+    for x, t in ((6.76, "-"), (9.3, "+"), (11.84, "S")):
+        b.text(t, x, 2.3, 1.0, bold=True)
+    for i, t in enumerate(("P0", "P1", "P2")):
+        b.text(t, 15.6 + 1.9 * i, 6.75, 0.8)
+    b.text("SERVO: P2", 17.5, 2.9, 0.9, bold=True)
+
+
+def servo_power(b: Ladder, jx, jy, cx, cy, dx, dy):
+    """Battery terminal (+ below, - above), capacitor, and the diode: current
+    only flows from the terminal's + (BAT) to the servo's + (VS)."""
+    j2 = b.footprint("TerminalBlock_Phoenix",
+                     "TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",
+                     "J2", jx, jy, rot=90, value="4xAA")
+    c1 = b.footprint("Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", "C1", cx, cy,
+                     rot=90, value="470uF 10V")
+    # pad 1 = cathode (the stripe) at (dx, dy), the anode 7.62 mm above it
+    d1 = b.footprint("Diode_THT", "D_DO-41_SOD81_P7.62mm_Horizontal", "D1", dx, dy,
+                     rot=90, value="1N5819")
+    for fp, nets in ((c1, ("VS", "GND")), (j2, ("BAT", "GND")), (d1, ("VS", "BAT"))):
+        for i, n in enumerate(nets):
+            b.setnet(fp, i + 1, n)
+
+
 # ============================================================= board 3: servo
 def servo(b: Ladder):
     h = SERVO_H
@@ -241,55 +284,33 @@ def servo(b: Ladder):
     b.corner(x0 + q, y0 + q, q, "tl")
     b.servo_fp("SV1", sx, sy)
 
-    # servo plug: 1 GND (brown), 2 V+ (red), 3 signal (orange)
-    j1 = b.footprint("Connector_PinHeader_2.54mm", "PinHeader_1x03_P2.54mm_Vertical",
-                     "J1", 6.76, 4.6, rot=90, value="SERVO")
-    c1 = b.footprint("Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", "C1", 34.25, 5.25,
-                     rot=90, value="470uF 10V")
-    # battery terminal, wires from the right edge: 1 VS (+), 2 GND (-)
-    j2 = b.footprint("TerminalBlock_Phoenix",
-                     "TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",
-                     "J2", 43.5, 5.47, rot=90, value="4xAA")
-    for fp, nets in ((j1, ("GND", "VS", "SIG")), (c1, ("VS", "GND")), (j2, ("VS", "GND"))):
-        for i, n in enumerate(nets):
-            b.setnet(fp, i + 1, n)
-    b.jumper("JP1", 17.5, 4.9, ("P0", "P1", "P2"), "SIG")
+    servo_plug(b)
+    servo_power(b, 43.5, 5.47, 34.25, 5.25, 45.4, 17.3)
 
     # bus, around both ends of the servo (B.Cu)
     b.track([(15.0, 0), (15.0, 7.25), (8.4, 7.25), (8.4, 21.95), (15.0, 21.95), (15.0, h)],
             "P0", B, 0.3)
     b.track([(20.5, 0), (20.5, 7.75), (9.2, 7.75), (9.2, 21.45), (20.5, 21.45), (20.5, h)],
             "P1", B, 0.3)
-    b.track([(31.5, 0), (31.5, 7.75), (42.8, 7.75), (42.8, 21.45), (31.5, 21.45), (31.5, h)],
+    b.track([(31.5, 0), (31.5, 7.75), (42.5, 7.75), (42.5, 21.45), (31.5, 21.45), (31.5, h)],
             "P2", B, 0.3)
-    b.track([(37.0, 0), (37.0, 7.2), (43.6, 7.2), (43.6, 21.95), (37.0, 21.95), (37.0, h)],
+    b.track([(37.0, 0), (37.0, 7.2), (43.05, 7.2), (43.05, 21.95), (37.0, 21.95), (37.0, h)],
             "3V", B, 0.3)
     b.track([(9.5, 0), (9.5, 1.5), (6.76, 4.24), (6.76, 7.0), (6.6, 7.16), (6.6, 21.1),
              (9.5, h)], "GND", B, 0.6)
     b.track([(42.5, 0), (42.5, 1.5), (43.5, 2.5), (43.5, 2.93)], "GND", B, 0.6)
-    b.track([(43.5, 2.93), (45.05, 2.93), (45.05, 6.8), (45.4, 7.15)], "GND", B, 0.35)
-    b.track([(45.4, 7.15), (45.4, 21.1), (42.5, h)], "GND", B, 0.6)
+    b.track([(43.5, 2.93), (45.05, 2.93), (45.05, 6.8), (43.75, 8.1)], "GND", B, 0.35)
+    b.track([(43.75, 8.1), (43.75, 22.75), (42.5, h)], "GND", B, 0.6)
     b.track([(9.5, h), (9.5, 22.9), (10.4, 22.0), (41.6, 22.0), (42.5, 22.9), (42.5, h)],
             "GND", F, 0.8)
     b.track([(34.25, 2.75), (43.5, 2.75)], "GND", F, 0.6)
-    # servo supply (F.Cu): terminal -> capacitor -> plug
-    b.track([(43.5, 5.47), (41.395, 7.575), (12.275, 7.575), (9.3, 4.6)], "VS", F, 0.7)
+    # servo supply (F.Cu): terminal -> diode -> capacitor -> plug
+    b.track([(43.5, 5.47), (45.4, 7.37), (45.4, 9.68)], "BAT", F, 0.8)
+    b.track([(45.4, 17.3), (43.0, 14.9), (43.0, 8.4), (42.175, 7.575),
+             (12.275, 7.575), (9.3, 4.6)], "VS", F, 0.7)
     b.track([(34.25, 7.575), (34.25, 5.25)], "VS", F, 0.7)
-    # signal: jumper -> plug, pins -> jumper
-    b.track([(17.5, 4.2), (12.24, 4.2), (11.84, 4.6)], "SIG", F)
-    b.via(15.0, 6.6, "P0")
-    b.track([(15.0, 6.6), (15.6, 6.0), (15.6, 5.6)], "P0", F)
-    b.via(20.5, 6.6, "P1")
-    b.track([(20.5, 6.6), (17.9, 6.6), (17.5, 6.2), (17.5, 5.6)], "P1", F)
     b.track([(31.5, 7.4), (22.6, 7.4), (21.9, 6.7), (21.9, 5.6)], "P2", B, 0.25)
-    b.via(21.9, 5.6, "P2")
-    b.track([(21.9, 5.6), (19.4, 5.6)], "P2", F)
 
-    for x, t in ((6.76, "-"), (9.3, "+"), (11.84, "S")):
-        b.text(t, x, 2.3, 1.0, bold=True)
-    for i, t in enumerate(("P0", "P1", "P2")):
-        b.text(t, 15.6 + 1.9 * i, 6.75, 0.8)
-    b.text("SERVO: P2", 17.5, 2.9, 0.9, bold=True)
     b.text("+", 39.6, 5.6, 1.1, bold=True)
     b.text("-", 39.6, 2.9, 1.1, bold=True)
     b.text("6V NOT 3V", CX, 22.0, 1.0, bold=True)
@@ -297,10 +318,71 @@ def servo(b: Ladder):
     b.text("3 SERVO", CX, 22.2, 1.0, layer=BS, bold=True)
 
 
+# ================================================= board 4: servo upright, 90 deg
+def servo90(b: Ladder):
+    h = SERVO90_H
+    b.joint_edge(0.0, socket=True)
+    b.edge_line((X1, 0), (X1, h))
+    b.joint_edge(h, socket=False)
+    b.edge_line((X0, h), (X0, 0))
+
+    def window(x0, y0, x1, y1, q):
+        b.edge_line((x0 + q, y0), (x1 - q, y0))
+        b.corner(x1 - q, y0 + q, q, "tr")
+        b.edge_line((x1, y0 + q), (x1, y1 - q))
+        b.corner(x1 - q, y1 - q, q, "br")
+        b.edge_line((x1 - q, y1), (x0 + q, y1))
+        b.corner(x0 + q, y1 - q, q, "bl")
+        b.edge_line((x0, y1 - q), (x0, y0 + q))
+        b.corner(x0 + q, y0 + q, q, "tl")
+
+    # board 3's cut-out turned 90 degrees: shaft at the bottom. Right of the middle,
+    # so the upper ear screw sits beside the socket and the board can stay short
+    sx, sy = 33.0, 20.8
+    window(sx - g.SV_H / 2, sy - g.SV_W / 2, sx + g.SV_H / 2, sy + g.SV_W / 2, g.SV_R)
+    b.servo_fp("SV1", sx, sy).SetOrientationDegrees(180 + 90)
+    window(8.6, 11.2, 23.5, 33.0, 2.0)               # only to save weight
+
+    servo_plug(b)
+    servo_power(b, 43.5, 5.47, 43.3, 12.45, 45.4, 24.1)
+
+    # bus (B.Cu): P0 and P1 between window and servo, P2 3V GND right of the servo
+    b.track([(9.5, 0), (9.5, 1.5), (6.76, 4.24), (6.76, 35.26), (9.5, h)], "GND", B, 0.6)
+    b.track([(15.0, 0), (15.0, 8.9), (16.0, 9.9), (24.4, 9.9), (25.3, 10.8), (25.3, 33.2),
+             (24.1, 34.4), (16.0, 34.4), (15.0, 35.4), (15.0, h)], "P0", B, 0.3)
+    b.track([(20.5, 0), (20.5, 8.6), (21.1, 9.2), (25.0, 9.2), (25.95, 10.15), (25.95, 33.5),
+             (24.4, 35.05), (21.3, 35.05), (20.5, 35.85), (20.5, h)], "P1", B, 0.3)
+    b.track([(31.5, 0), (31.5, 2.9), (38.85, 2.9), (39.85, 3.9), (39.85, 32.9), (37.25, 35.5),
+             (35.9, 35.5), (34.3, 37.1), (32.4, 37.1), (31.5, h)], "P2", B, 0.3)
+    b.track([(31.5, 2.9), (30.2, 4.2), (30.2, 7.2), (29.5, 7.9), (23.0, 7.9), (21.9, 6.8),
+             (21.9, 5.6)], "P2", B, 0.25)
+    b.track([(37.0, 0), (37.0, 1.7), (37.5, 2.2), (39.7, 2.2), (40.5, 3.0), (40.5, 34.5),
+             (37.0, h)], "3V", B, 0.3)
+    b.track([(42.5, 0), (42.5, 1.5), (43.5, 2.5), (43.5, 2.93), (41.6, 2.93), (41.6, 37.1),
+             (42.5, h)], "GND", B, 0.6)
+    b.track([(43.3, 9.95), (41.6, 9.95)], "GND", B, 0.6)
+    # GND and the servo supply, side by side from right to left above the servo (F.Cu)
+    b.track([(43.5, 2.93), (41.0, 2.93), (39.82, 1.75), (30.5, 1.75), (29.6, 2.65), (29.6, 6.8),
+             (28.9, 7.5), (13.9, 7.5)], "GND", F, 0.6)
+    b.via(13.9, 7.5, "GND")
+    b.track([(13.9, 7.5), (12.9, 8.5), (6.76, 8.5)], "GND", B, 0.6)
+    b.track([(43.5, 5.47), (45.4, 7.37), (45.4, 16.48)], "BAT", F, 0.8)
+    b.track([(45.4, 24.1), (43.3, 22.0), (43.3, 12.45)], "VS", F, 0.7)
+    b.track([(43.3, 12.45), (40.6, 9.75), (40.6, 4.0), (39.3, 2.7), (31.3, 2.7), (30.5, 3.5),
+             (30.5, 7.7), (29.8, 8.4), (13.1, 8.4), (9.3, 4.6)], "VS", F, 0.6)
+
+    b.text("+", 39.6, 5.6, 1.1, bold=True)
+    b.text("-", 38.3, 4.2, 1.1, bold=True)
+    b.text("6V NOT 3V", 6.8, 22.0, 1.0, bold=True, rot=90)
+    for x, net in BUS:                               # P2 moved beside the ear screw
+        b.text(net, 29.3 if net == "P2" else x, h - 1.8, 0.8, layer=BS, bold=True)
+    b.text("4 SERVO 90", 15.5, 34.5, 1.0, layer=BS, bold=True)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     for name, build in (("board_1_base", base), ("board_2_lights", lights),
-                        ("board_3_servo", servo)):
+                        ("board_3_servo", servo), ("board_4_servo90", servo90)):
         b = Ladder().at(0)
         build(b)
         b.save(os.path.join(out, name, name + ".kicad_pcb"))
@@ -309,6 +391,7 @@ def main():
     base(b.at(0))
     lights(b.at(BASE_H + gap))
     servo(b.at(BASE_H + LIGHTS_H + 2 * gap))
+    servo90(b.at(BASE_H + LIGHTS_H + SERVO_H + 3 * gap))
     b.save(os.path.join(out, "ladder_preview", "ladder_preview.kicad_pcb"))
 
 
