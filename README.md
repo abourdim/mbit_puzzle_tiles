@@ -99,6 +99,7 @@ basic.forever(function () {
 | `gen_tiles.py` | Generator script (KiCad 9 `pcbnew` Python API). Change a number, run it again. |
 | `tile_A_feu/` | Tile A board |
 | `tile_B_servo/` | Tile B board |
+| `3dmodels/` | Simplified micro:bit and M3 screw + nut 3D models shown on tile A, and the scripts that make them |
 | `preview/` | Both tiles side by side (preview only, not for ordering) |
 | `png/` | Rendered previews |
 

@@ -88,6 +88,72 @@
 	(net 8 "GRN_A")
 	(footprint ""
 		(layer "F.Cu")
+		(uuid "cc259928-b9db-4e39-b467-f0babf7a229e")
+		(at 66 51)
+		(property "Reference" "MB1"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "1ca0b94d-8b38-4a73-85b8-484388dd05b8")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "micro:bit"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ad09258a-d2e8-45d3-8cfb-3e56dd594e29")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b0fbc765-bd28-4aec-8d4a-dc301c7e6192")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ffcb8e4c-e8ea-486f-b836-d138f5e1a2b3")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(attr board_only exclude_from_pos_files exclude_from_bom)
+		(embedded_fonts no)
+		(model "${KIPRJMOD}/../3dmodels/microbit.step"
+			(offset
+				(xyz 0 0 0.05)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+	(footprint ""
+		(layer "F.Cu")
 		(uuid "0d0c4990-39dd-4555-a90b-a34fe22e2a37")
 		(at 92 85)
 		(property "Reference" "JA4"
@@ -322,7 +388,7 @@
 			(uuid "5a63ec02-1573-438a-a77e-8fcd755e91eb")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/LED_THT.3dshapes/LED_D5.0mm.step"
+		(model "${KICAD9_3DMODEL_DIR}/LED_THT.3dshapes/LED_D5.0mm_Green.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -597,6 +663,17 @@
 			(uuid "c31cceb5-dcc3-4a5a-bb8e-3f78f17afddb")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../3dmodels/screw_m3x8_nut.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint ""
 		(layer "F.Cu")
@@ -792,6 +869,17 @@
 			(uuid "eaadb53b-20ed-4422-a7e5-ab6f7c5254bc")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../3dmodels/screw_m3x8_nut.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_D5.0mm"
 		(layer "F.Cu")
@@ -964,7 +1052,7 @@
 			(uuid "d9c4b02f-87c1-49c0-a186-186f8a248d14")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/LED_THT.3dshapes/LED_D5.0mm.step"
+		(model "${KICAD9_3DMODEL_DIR}/LED_THT.3dshapes/LED_D5.0mm_Yellow.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1239,6 +1327,17 @@
 			(uuid "49b2d9bb-7e26-44ba-8e59-6496043d62a5")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../3dmodels/screw_m3x8_nut.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint ""
 		(layer "F.Cu")
@@ -1304,6 +1403,17 @@
 			(uuid "1862ea0a-ab30-4e7f-8728-667a6f13f269")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../3dmodels/screw_m3x8_nut.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint ""
 		(layer "F.Cu")
@@ -1369,6 +1479,17 @@
 			(uuid "bb9a33aa-7f70-4bc4-90f3-7d88b6572913")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../3dmodels/screw_m3x8_nut.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_D5.0mm"
 		(layer "F.Cu")

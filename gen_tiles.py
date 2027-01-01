@@ -28,6 +28,9 @@ import pcbnew
 from pcbnew import VECTOR2I, FromMM
 
 FP_LIB = "/usr/share/kicad/footprints"
+MICROBIT_MODEL = "${KIPRJMOD}/../3dmodels/microbit.step"
+SCREW_MODEL = "${KIPRJMOD}/../3dmodels/screw_m3x8_nut.step"
+LED_MODEL = "${KICAD9_3DMODEL_DIR}/LED_THT.3dshapes/LED_D5.0mm%s.step"
 OX, OY = 40.0, 40.0  # page offset so boards land on the drawing sheet
 
 # ---------------------------------------------------------------- geometry
@@ -154,6 +157,28 @@ class Builder:
         self.board.Add(fp)
         return fp
 
+    def set_model(self, fp, model, z=0.0):
+        """Make `model` the footprint's only 3D model."""
+        m = pcbnew.FP_3DMODEL()
+        m.m_Filename = model
+        m.m_Offset.z = z
+        fp.Models().clear()
+        fp.Models().push_back(m)
+
+    def model_fp(self, ref, value, x, y, model, z=0.0):
+        """Footprint without pads that only shows a 3D model."""
+        fp = pcbnew.FOOTPRINT(self.board)
+        fp.SetReference(ref)
+        fp.SetValue(value)
+        fp.Reference().SetVisible(False)
+        fp.Value().SetVisible(False)
+        fp.SetAttributes(pcbnew.FP_BOARD_ONLY | pcbnew.FP_EXCLUDE_FROM_BOM
+                         | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
+        fp.SetPosition(P(x, y))
+        self.set_model(fp, model, z)
+        self.board.Add(fp)
+        return fp
+
     def setnet(self, fp, padnum, net):
         for p in fp.Pads():
             if p.GetNumber() == str(padnum):
@@ -229,7 +254,11 @@ def build_A(b: Builder):
 
     # ---- micro:bit ring pads (M3)
     for name, x in RINGS:
-        b.pad_fp("H_" + name, x, RING_Y, name, RING_PAD, RING_DRILL, slot=RING_SLOT)
+        h = b.pad_fp("H_" + name, x, RING_Y, name, RING_PAD, RING_DRILL, slot=RING_SLOT)
+        b.set_model(h, SCREW_MODEL)
+
+    # ---- micro:bit, 3D view only (origin: middle of its bottom edge)
+    b.model_fp("MB1", "micro:bit", A_W / 2, MB_BOTTOM, MICROBIT_MODEL, z=0.05)
 
     # ---- castellated joint pads on the right edge
     for i, (y, net) in enumerate(JOINT):
@@ -241,6 +270,8 @@ def build_A(b: Builder):
     fp_led, fp_res = {}, {}
     for ref, y, col in leds:
         fp_led[ref] = b.footprint("LED_THT", "LED_D5.0mm", ref, 8.73, y, value=col)
+    b.set_model(fp_led["D2"], LED_MODEL % "_Yellow")   # D1 keeps the default red
+    b.set_model(fp_led["D3"], LED_MODEL % "_Green")
     for ref, y, val in res:
         # rotated 180 deg: pad1 on the right (x=27.62), pad2 on the left (x=20)
         fp_res[ref] = b.footprint("Resistor_THT",
