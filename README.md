@@ -62,14 +62,14 @@ in the servo (two M2 × 8 mm screws and nuts). The parts for each board are in t
 | Board | Parts |
 |---|---|
 | 1 Base | 5 M3 × 6 mm screws + nuts |
-| 2 Lights | 5 mm LEDs: 1 red, 1 yellow, 1 green; resistors SMD 1206: 2 × 220 Ω, 1 × 100 Ω (green) |
+| 2 Lights | 5 mm LEDs: 1 red, 1 yellow, 1 green; resistors SMD 0805: 2 × 220 Ω, 1 × 100 Ω (green) |
 | 3 Servo, or 4 Servo 90° (each) | SG90 servo; 2 M2 × 8 mm screws + nuts; 1N5819 diode; 470 µF / 10 V capacitor, 6.3 mm wide, 2.5 mm pitch; 1×3 pin header 2.54 mm; 2-pole screw terminal 2.54 mm; 4×AA battery holder |
 | 5 Screen | 0.96" 128 × 64 SSD1306 I2C module with its 4-pin header; 2 M2 × 8 mm screws + nuts |
 | 6 Joystick | Xbox 360 type analog stick; thumb cap |
-| 7 Buttons | 5 push buttons 12 × 12 mm with caps; resistors SMD 1206: 2.2 kΩ, 6.8 kΩ, 10 kΩ, 15 kΩ, 39 kΩ |
+| 7 Buttons | 5 push buttons 12 × 12 mm with caps; resistors SMD 0805: 2.2 kΩ, 6.8 kΩ, 10 kΩ, 15 kΩ, 39 kΩ |
 | 8 Robot, both versions | 2 N20 gear motors, **3 V** type, with M2 brackets and 43 × 19 mm wheels; W420 ball caster; 2 M3 × 6.5 mm spacers; 2 M3 × 4 mm screws (top) and 2 M3 × 5 mm (caster); 4 M2 × 6 mm screws + nuts; 2×AAA holder Keystone 2468; slide switch SK12D07VG4; 470 µF / 10 V capacitor, 6.3 mm wide; 2 zip ties, 2.5 mm wide, 150 mm long, reusable |
 | 8 Robot, kids' version (`_tht`), add | 2 BC337-40 (or 2N2222) transistors; 2 × 470 Ω resistors, 1/4 W; 3 1N5819 diodes |
-| 8 Robot, SMD version, add | 2 AO3400A; 1 AO3401A; 3 B5819W (SOD-123); resistors SMD 1206: 2 × 100 Ω, 2 × 100 kΩ |
+| 8 Robot, SMD version, add | 2 AO3400A; 1 AO3401A; 3 B5819W (SOD-123); resistors SMD 0805: 2 × 100 Ω, 2 × 100 kΩ |
 
 **Protection diode.** Both servo boards have D1, a **1N5819** Schottky diode (40 V, 1 A, through-hole, DO-41), in series
 with the battery's +. If the battery wires are swapped, no current flows and the servo and capacitor are safe. Turn its
@@ -124,7 +124,7 @@ basic.forever(function () {        // stick left / right moves the barrier
 **Buttons.** Board 7 has five 12 × 12 mm push buttons in a cross. They share **one** analog pin through a voltage divider: 10 kΩ from
 the pin to 3V, and each button connects the pin to GND through its own resistor. Jumper `KEYS`: P0 by default, or P2 next to a screen.
 
-| Button | Resistor (SMD 1206) | Reading, calculated | Use this range |
+| Button | Resistor (SMD 0805) | Reading, calculated | Use this range |
 |---|---|---|---|
 | Middle | none, straight to GND | 0 | 0 to 92 |
 | Up | R2 2.2 kΩ | 184 | 93 to 298 |

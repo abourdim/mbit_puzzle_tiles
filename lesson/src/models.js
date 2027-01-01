@@ -73,7 +73,7 @@ export function led(col) {                           // origin between the legs;
   g.userData = { mat: m, legs: (k) => legs.children.forEach(l => { const L = 1.8 + k * (l.userData.plus ? 16 : 12); l.scale.z = L; l.position.z = -L / 2; }) }; g.userData.legs(0);
   return g;
 }
-export const res = (txt) => { const g = grp(box(1.7, 2.2, .6, M.black), box(1.7, .5, .62, M.solder, 0, 1.35), box(1.7, .5, .62, M.solder, 0, -1.35)); g.add(decal(txt, 1.6, 2, '#1c1e21', '#fff', HALF, .62)); return g; };
+export const res = (txt) => { const g = grp(box(1.25, 1.3, .5, M.black), box(1.25, .35, .52, M.solder, 0, .825), box(1.25, .35, .52, M.solder, 0, -.825)); g.add(decal(txt, 1.2, 1.25, '#1c1e21', '#fff', HALF, .52)); return g; };
 const decal = (txt, w, h, bg, fg, rot = 0, z = 0) => { const k = new THREE.Mesh(new THREE.PlaneGeometry(rot ? h : w, rot ? w : h), new THREE.MeshStandardMaterial({ roughness: .6, map: canvasTex(128, Math.round(128 * (rot ? w / h : h / w)), (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = fg; c.font = `700 ${H * .62}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, W / 2, H / 2 + 2, W * .9); }) })); k.position.z = z + .01; k.rotation.z = rot; return k; };
 export const diode = () => {                         // through-hole, lying flat; stripe (-) at -y
   const b = cyl(1.3, 5, M.black), k = cyl(1.33, .9, M.steel); for (const c of [b, k]) c.geometry.rotateX(HALF); b.position.set(0, 0, 1.5); k.position.set(0, -1.7, 1.5);

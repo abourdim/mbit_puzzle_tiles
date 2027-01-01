@@ -185,8 +185,8 @@ def lights(b: Ladder):
         d[ref] = b.footprint("LED_THT", "LED_D5.0mm", ref, kx, LY, rot=rot, value=col,
                              model="LED_D5.0mm" + suffix)
     for ref, x, val in (("R1", 16.85, "220"), ("R2", 21.5, "220"), ("R3", 44.4, "100")):
-        res[ref] = b.footprint("Resistor_SMD", "R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
-                               ref, x, RY, rot=-90, value=val, model="R_1206_3216Metric")
+        res[ref] = b.footprint("Resistor_SMD", "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+                               ref, x, RY, rot=-90, value=val, model="R_0805_2012Metric")
     for fp, n1, n2 in ((d["D1"], "GND", "RED_A"), (d["D2"], "GND", "YEL_A"),
                        (d["D3"], "RG", "GRN_A"), (res["R1"], "RG", "RED_A"),
                        (res["R2"], "Y", "YEL_A"), (res["R3"], "3V", "GRN_A")):
@@ -614,8 +614,8 @@ def buttons(b: Ladder):
             ("R3", 10.9, 31.5, -90, "6k8", "K_LEFT", "GND"),
             ("R4", 41.1, 31.5, -90, "15k", "K_RIGHT", "GND"),
             ("R5", 15.6, 36.8, 180, "39k", "K_DOWN", "GND")):
-        fp = b.footprint("Resistor_SMD", "R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
-                         ref, x, y, rot=rot, value=val, model="R_1206_3216Metric")
+        fp = b.footprint("Resistor_SMD", "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+                         ref, x, y, rot=rot, value=val, model="R_0805_2012Metric")
         b.setnet(fp, 1, n1)
         b.setnet(fp, 2, n2)
     b.jumper("JP1", 10.6, 4.4, ("P2", "P1", "P0"), "KEY")
@@ -889,7 +889,7 @@ def robot(b: Ladder):
     the USB supply out of the cells. Q1, Q2 switch the motors' - side: forwards only."""
     robot_body(b, 19.8, "SWO", ("VM", "MA", "MB", "VM"), "8 ROBOT", 23.0)
     put = putter(b)
-    R12 = "R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
+    R08 = "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
     for ref, x, y, rot, val, nets in (("Q1", 9.0, 33.4, 90, "AO3400A", ("GA", "GND", "MA")),
                                       ("Q2", 43.0, 33.4, 90, "AO3400A", ("GB", "GND", "MB")),
                                       ("Q3", 11.1, 48.0, 270, "AO3401A", ("GND", "VM", "SWO"))):
@@ -898,7 +898,7 @@ def robot(b: Ladder):
                                  ("R2", 43.0, 37.4, "100", ("GB", "SB")),
                                  ("R3", 9.0, 40.2, "100k", ("GA", "GND")),
                                  ("R4", 43.0, 40.2, "100k", ("GND", "SB"))):
-        put("Resistor_SMD", R12, ref, x, y, 0, val, nets, "R_1206_3216Metric")
+        put("Resistor_SMD", R08, ref, x, y, 0, val, nets, "R_0805_2012Metric")
     for ref, x, y, rot, nets in (("D1", 10.2, 29.2, 0, ("VM", "MA")),
                                  ("D2", 41.8, 29.2, 180, ("VM", "MB")),
                                  ("D3", 41.6, 47.25, 90, ("3V", "VM"))):
@@ -964,8 +964,8 @@ def robot(b: Ladder):
     b.via(40.0, 40.2, "GND")
     b.track([(40.0, 40.2), (41.2, 40.2)], "GND", B, 0.4)
 
-    for t, x, y in (("Q1", 9.0, 33.4), ("Q2", 43.0, 33.4), ("Q3", 11.1, 48.0), ("R1", 9.0, 37.4),
-                    ("R2", 43.0, 37.4), ("R3", 9.0, 40.2), ("R4", 43.0, 40.2), ("D1", 10.2, 29.2),
+    for t, x, y in (("Q1", 9.0, 33.4), ("Q2", 43.0, 33.4), ("Q3", 11.1, 48.0), ("R1", 9.0, 38.8),
+                    ("R2", 43.0, 38.8), ("R3", 9.0, 41.6), ("R4", 43.0, 41.6), ("D1", 10.2, 29.2),
                     ("D2", 41.8, 29.2), ("D3", 41.6, 47.25)):
         b.text(t, x, y, 0.8)                           # under the part, to find its place
 

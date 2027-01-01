@@ -37,7 +37,7 @@ let n = 0; const ptsB = [], ptsF = [];
 for (const [g] of seams) K.CONT.forEach((x, i) => { const first = g === 'lights' && i === 0; if (first) blob(g, x, 0, 1, 'how', 3.2, .95, 1.15, .6); else blob(g, x, 0, 1, 'back', 1.2 + n * .7, .95, 1.15, .6); if (!first) { ptsB.push([g, x, 0]); n++; } blob(g, x, 0, 0, 'front', 2 + ptsF.length * .62, .95, 1.15, .6); ptsF.push([g, x, 0]); });
 for (const [g] of seams) for (const x of [12.2, 39.8]) part(g, box(9, 7, .12, M.tape), x + (x < 26 ? 5.5 : -5.5) * 0, 0, 1.05, 'tape', .4 + parts.filter(p => p.tape).length * .7, [0, 0, 14], { tape: 1, until: ix.front });
 // lights
-[['220', 16.85], ['220', 21.5], ['100', 44.4]].forEach(([t, x], i) => { part('lights', K.res(t), x, 11.5, 1, 'res', .4 + i * 1.9); blob('lights', x, 9.95, 0, 'res', 1.6 + i * 1.9, .85, .7, .55); blob('lights', x, 13.05, 0, 'res', 2.1 + i * 1.9, .85, .7, .55); });
+[['220', 16.85], ['220', 21.5], ['100', 44.4]].forEach(([t, x], i) => { part('lights', K.res(t), x, 11.5, 1, 'res', .4 + i * 1.9); blob('lights', x, 10.4, 0, 'res', 1.6 + i * 1.9, .7, .6, .5); blob('lights', x, 12.6, 0, 'res', 2.1 + i * 1.9, .7, .6, .5); });
 const LED = {}; [['r', '#e8281e', 12.25, 1], ['y', '#ffc400', 26, -1], ['g', '#17b04a', 39.75, 1]].forEach(([k, c, x, s], i) => { const l = K.led(c); if (s < 0) l.rotation.z = Math.PI; LED[k] = l; part('lights', l, x, 11.1, 1.2, 'led', .6 + i * 1.3, [0, 0, 26], { legs: 7.6, fly: 2.8 }); for (const e of [-1.27, 1.27]) blob('lights', x + e, 11.1, 1, 'led', 6.4, .9, .9, 1); });
 const jb = [['lights', 14.5], ['lights', 36.4], ['servo', 19.4]]; jb.forEach(([g, x], i) => blob(g, x, 4.95, 0, 'jump', 1.5 + i * 1.9, .75, .95, .55));
 // both servo boards
@@ -69,7 +69,7 @@ blob('joy', 10.5, 18.6, 0, 'joy', 4.8, .75, .95, .55); blob('joy', 41.5, 4.95, 0
 K.CONT.forEach(x => { blob('joy', x, 0, 0, 'joy', 2, .95, 1.15, .6); blob('joy', x, 0, 1, 'joy', 2, .95, 1.15, .6); });
 // five buttons on one pin: name, colour, place, reading on the pin
 const KEYS = { up: ['#2f62d6', 26, 7.9, 184], left: ['#1f9d55', 13.4, 21.1, 414], mid: ['#e0483e', 26, 21.1, 0], right: ['#ffd400', 38.6, 21.1, 614], down: ['#f4f4ef', 26, 34.3, 814] }; const KB = {}; let key = '';
-[['10k', 39.2, 9, 0], ['2k2', 39.2, 5.4, 0], ['6k8', 10.9, 31.5, 1], ['15k', 41.1, 31.5, 1], ['39k', 15.6, 36.8, 0]].forEach(([t, x, y, v], i) => { const q = K.res(t); q.rotation.z = v ? 0 : HALF; part('keys', q, x, y, 1, 'keys', 2 + i * .25); for (const e of [-1.55, 1.55]) blob('keys', x + (v ? 0 : e), y + (v ? e : 0), 0, 'keys', 3.2 + i * .25, .8, .8, .55); });
+[['10k', 39.2, 9, 0], ['2k2', 39.2, 5.4, 0], ['6k8', 10.9, 31.5, 1], ['15k', 41.1, 31.5, 1], ['39k', 15.6, 36.8, 0]].forEach(([t, x, y, v], i) => { const q = K.res(t); q.rotation.z = v ? 0 : HALF; part('keys', q, x, y, 1, 'keys', 2 + i * .25); for (const e of [-1.1, 1.1]) blob('keys', x + (v ? 0 : e), y + (v ? e : 0), 0, 'keys', 3.2 + i * .25, .6, .6, .5); });
 Object.entries(KEYS).forEach(([n, [c, x, y]], i) => { const up = n === 'left' || n === 'mid' || n === 'right', q = K.button(c, up); KB[n] = q; part('keys', q, x, y, 1, 'keys', 3.8 + i * .35); for (const [a, b] of [[-6.25, 2.5], [6.25, 2.5], [-6.25, -2.5], [6.25, -2.5]]) blob('keys', x + (up ? b : a), y + (up ? a : b), 1, 'keys', 6.4, 1, 1, .9); });
 blob('keys', 12.5, 4.35, 0, 'keys', 7, .75, .95, .55); K.CONT.forEach(x => { blob('keys', x, 0, 0, 'keys', 2, .95, 1.15, .6); blob('keys', x, 0, 1, 'keys', 2, .95, 1.15, .6); });
 // robot board: everything fixed under it comes first, the cells last
@@ -123,7 +123,7 @@ const tray = new THREE.Group(); scene.add(tray); const trayL = [];
 const put = (o, x, y, z, t, ly) => { o.position.set(x, y, z); tray.add(o); if (t) trayL.push([t, x, ly ?? y - 9, 1]); return o; };
 { const lay = (o) => { const g = grp(o); return g; };
   for (const [c, x] of [['#e8281e', -52], ['#ffc400', -43], ['#17b04a', -34]]) { const l = K.led(c); l.userData.legs(1); l.rotation.x = -1.25; put(l, x, 42, 5); } trayL.push(['3 LEDs', -43, 20, 1]);
-  put(K.res('220'), -16, 30, 0).scale.setScalar(1.6); put(K.res('220'), -9, 30, 0).scale.setScalar(1.6); put(K.res('100'), -2, 30, 0).scale.setScalar(1.6); trayL.push(['resistors', -9, 23, 1]);
+  put(K.res('220'), -16, 30, 0).scale.setScalar(2.2); put(K.res('220'), -9, 30, 0).scale.setScalar(2.2); put(K.res('100'), -2, 30, 0).scale.setScalar(2.2); trayL.push(['resistors', -9, 23, 1]);
   { const d = K.diode(); d.userData.legs(.6); d.rotation.x = -HALF; put(d, 17, 30, 2, 'diode', 17).scale.setScalar(1.4); } const c = K.cap(); c.userData.legs(1); c.rotation.x = -1.3; put(c, 36, 28, 4, 'capacitor', 12); put(K.header(), 54, 30, 3, 'plug', 22); put(K.terminal(), 54, 8, 2, 'terminal', -1);
   const s = K.servo(); s.userData.arm.visible = false; s.rotation.x = Math.PI / 2; put(s, -42, -12, 6.2, 'servo', -26).scale.setScalar(1.1);
   put(K.microbit(), 2, -36, 1, 'micro:bit V2', -41); for (let i = 0; i < 5; i++) { put(K.screw(3, 6), 38 + i * 6, -14, 6); put(K.nut(3), 38 + i * 6, -22, 0); } trayL.push(['5 M3 screws + nuts', 50, -27, 1]);
