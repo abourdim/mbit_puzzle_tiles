@@ -1,6 +1,12 @@
+<a href="https://workshop-diy.org"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/logo_wdiy_white.svg"><img src="docs/img/logo_wdiy.svg" alt="Workshop DIY" width="200"></picture></a>
+
+powered by [workshop-diy.org](https://workshop-diy.org)
+
 # Puzzle lock and castellated joints for micro:bit tiles
 
-Dec 29, 2026
+Updated Jan 1, 2027
+
+This guide covers the two-tile version. The ladder boards use the same knob with 6 half-holes: see [The ladder boards](#the-ladder-boards).
 
 ## How the joint works
 
@@ -89,6 +95,24 @@ A new tile fits the chain if it copies the joint exactly: same knob, same pad po
 - Order each tile as its own design, not as a panel.
 - Tick the **castellated holes** option. It costs extra at JLCPCB and PCBWay. Without it, the plating in the half-holes can tear off when the edge is cut.
 - Order every tile 1.0 mm thick, so the seam is flush and the solder bridges evenly.
+
+## The ladder boards
+
+The repo also has a ladder of 4 generic boards: base, lights, servo, and servo upright. They chain downwards and use the same knob and socket, but with 6 half-holes instead of 4, so **ladder boards and tiles don’t fit each other**.
+
+| | Two tiles | Ladder |
+| --- | --- | --- |
+| Direction | side by side | downwards: socket on the top edge, knob on the bottom edge |
+| Half-holes | 4 | 6 |
+| Distance from the knob’s centre line | 4.5 and 7.5 mm | 5.5, 11 and 16.5 mm |
+| Signals, in order | GND, 3V, P2, GND | GND, P0, P1, knob, P2, 3V, GND |
+| Board width at the joint | depends on the tile | 42 mm |
+
+- **Pins:** each function has a small bar with three pads, P0, P1 and P2. Join the bar to one pad with a blob of solder.
+- **Diode:** both servo boards have a 1N5819 diode in series with the battery’s +. If the battery wires are swapped, no current flows and nothing breaks. Its stripe goes to the letter K. The two tiles have no diode.
+- **New board:** `joint_edge()` in [gen\_ladder.py](https://github.com/abourdim/mbit_puzzle_tiles/blob/main/gen_ladder.py) draws this joint, and `jumper()` places the pin selector.
+
+Assembly and troubleshooting are the same as for the tiles. Kids can follow every step in the [3D lesson](https://abourdim.github.io/mbit_puzzle_tiles/learn.html).
 
 ## Limits and troubleshooting
 
