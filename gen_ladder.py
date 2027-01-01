@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-micro:bit ladder: 7 generic boards that chain downwards (KiCad pcbnew API).
+micro:bit ladder: 8 generic boards that chain downwards (KiCad pcbnew API).
 
   board_1_base   : screws onto the micro:bit V2's 5 rings (M3)
   board_2_lights : 3x 5 mm LED, pins chosen with solder jumpers
@@ -9,6 +9,8 @@ micro:bit ladder: 7 generic boards that chain downwards (KiCad pcbnew API).
   board_5_oled   : 0.96 inch 128x64 SSD1306 I2C screen, SDA and SCL by jumper
   board_6_joystick: Xbox 360 analog stick, X, Y and button by jumper
   board_7_buttons: five 12 mm buttons on ONE pin, through a voltage divider
+  board_8_robot  : 2 N20 motors, ball caster and 2 AAA cells; last board of a ladder
+  board_8_robot_tht: the same robot with through-hole parts, for children to solder
 
 Both servo boards have a Schottky diode (1N5819) in series with the battery's +,
 so swapped battery wires do nothing instead of killing the servo and capacitor.
@@ -23,6 +25,7 @@ y = 0 at its top seam, growing downwards. The base uses the frame of gen_tiles.p
 
 Usage: python3 gen_ladder.py <outdir>
 """
+import json
 import math
 import os
 import sys
@@ -41,8 +44,8 @@ JOINT = [(-16.5, "GND"), (-11.0, "P0"), (-5.5, "P1"),
 BUS = [(CX + dx, net) for dx, net in JOINT]
 WIDTH = {"GND": 0.6, "3V": 0.5, "P0": 0.3, "P1": 0.3, "P2": 0.3}
 
-BASE_H, LIGHTS_H, SERVO_H, SERVO90_H, OLED_H, JOY_H, KEYS_H = \
-    13.6, 16.0, 24.0, 38.0, 36.8, 24.2, 41.5      # y of each board's bottom seam
+BASE_H, LIGHTS_H, SERVO_H, SERVO90_H, OLED_H, JOY_H, KEYS_H, ROBOT_H = \
+    13.6, 16.0, 24.0, 38.0, 36.8, 24.2, 41.5, 62.0      # y of each board's bottom seam
 
 
 class Ladder(g.Builder):
@@ -675,12 +678,380 @@ def buttons(b: Ladder):
         b.text(t, x, y + (1.5 if t == "UP" else 0), 1.0, layer=FS, bold=True)
 
 
+# ============================================================== board 8: robot
+TIES = (32.9, 54.5)                    # zip ties around the battery holder
+
+
+def mech(b: Ladder, ref, value, x, y, holes, drill, models, rot=0):
+    """Plain holes plus 3D models: [(file, (x, y, z), (rx, ry, rz))], mm and degrees."""
+    fp = b.model_fp(ref, value, x, y, "")
+    fp.Models().clear()
+    for name, off, turn in models:
+        m = pcbnew.FP_3DMODEL()
+        m.m_Filename = "${KIPRJMOD}/../3dmodels/" + name
+        m.m_Offset.x, m.m_Offset.y, m.m_Offset.z = off
+        m.m_Rotation.x, m.m_Rotation.y, m.m_Rotation.z = turn
+        fp.Models().push_back(m)
+    for px, py in holes:
+        pad = pcbnew.PAD(fp)
+        pad.SetAttribute(pcbnew.PAD_ATTRIB_NPTH)
+        pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+        pad.SetSize(VECTOR2I(FromMM(drill), FromMM(drill)))
+        pad.SetDrillSize(VECTOR2I(FromMM(drill), FromMM(drill)))
+        pad.SetLayerSet(pad.UnplatedHoleMask())
+        fp.Add(pad)
+        pad.SetPosition(g.P(x + px, y + py))
+        if hasattr(pad, "SetPos0"):
+            pad.SetPos0(VECTOR2I(FromMM(px), FromMM(py)))
+    if rot:
+        fp.SetOrientationDegrees(rot)
+    return fp
+
+
+def slide_switch(b: Ladder, ref, x, y, nets):
+    """SK12D07VG4 slide switch: 3 pins 2 mm apart, 2 lugs, lever towards +y."""
+    fp = pcbnew.FOOTPRINT(b.board)
+    fp.SetReference(ref)
+    fp.SetValue("SK12D07VG4")
+    fp.Reference().SetVisible(False)
+    fp.Value().SetVisible(False)
+    fp.SetAttributes(pcbnew.FP_THROUGH_HOLE)
+    fp.SetPosition(g.P(x, y))
+    for num, px, size, drill, net in (("1", -2.0, 1.3, 0.8, nets[0]), ("2", 0.0, 1.3, 0.8, nets[1]),
+                                      ("3", 2.0, 1.3, 0.8, nets[2]), ("M1", -4.15, 2.1, 1.4, ""),
+                                      ("M2", 4.15, 2.1, 1.4, "")):
+        pad = pcbnew.PAD(fp)
+        pad.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+        pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+        pad.SetSize(VECTOR2I(FromMM(size), FromMM(size)))
+        pad.SetDrillSize(VECTOR2I(FromMM(drill), FromMM(drill)))
+        pad.SetLayerSet(pad.PTHMask())
+        pad.SetNumber(num)
+        fp.Add(pad)
+        pad.SetPosition(g.P(x + px, y))
+        if hasattr(pad, "SetPos0"):
+            pad.SetPos0(VECTOR2I(FromMM(px), 0))
+        if net:
+            pad.SetNet(b.net(net))
+    b.board.Add(fp)
+    return fp
+
+
+def shape(b: Ladder, pts, closed=True):
+    """Outline through pts (x, y, r): straight lines, each corner rounded with radius r."""
+    n, ends = len(pts), []
+    for i, (x, y, r) in enumerate(pts):
+        if not r or (not closed and i in (0, n - 1)):
+            ends.append(((x, y), (x, y)))
+            continue
+        ax, ay, bx, by = *pts[i - 1][:2], *pts[(i + 1) % n][:2]
+        ua, ub = math.hypot(ax - x, ay - y), math.hypot(bx - x, by - y)
+        u, v = ((ax - x) / ua, (ay - y) / ua), ((bx - x) / ub, (by - y) / ub)
+        half = math.acos(max(-1, min(1, u[0] * v[0] + u[1] * v[1]))) / 2
+        t, d = r / math.tan(half), r / math.sin(half)
+        m = math.hypot(u[0] + v[0], u[1] + v[1])
+        w = ((u[0] + v[0]) / m, (u[1] + v[1]) / m)
+        p, q = (x + u[0] * t, y + u[1] * t), (x + v[0] * t, y + v[1] * t)
+        b.edge_arc(p, (x + w[0] * (d - r), y + w[1] * (d - r)), q)
+        ends.append((p, q))
+    for i in range(n if closed else n - 1):
+        b.edge_line(ends[i][1], ends[(i + 1) % n][0])
+
+
+def logo(b: Ladder, x, y, layer):
+    """Workshop DIY logo, 13 mm wide, centred on (x, y). logo_silk.json is traced from
+    docs/img/logo_wdiy.svg: a list of [outline, hole, hole...] in mm."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo_silk.json")) as f:
+        polys = json.load(f)
+    pts = [p for poly in polys for p in poly[0]]
+    mx, my = (max(p[i] for p in pts) / 2 + min(p[i] for p in pts) / 2 for i in (0, 1))
+    k = -1 if layer == BS else 1
+    for poly in polys:
+        ps = pcbnew.SHAPE_POLY_SET()
+        for i, ring in enumerate(poly):
+            chain = pcbnew.SHAPE_LINE_CHAIN()
+            for px, py in ring:
+                chain.Append(g.P(x + k * (px - mx), y + py - my))
+            chain.SetClosed(True)
+            ps.AddHole(chain) if i else ps.AddOutline(chain)
+        ps.Fracture(pcbnew.SHAPE_POLY_SET.PM_FAST)
+        s = pcbnew.PCB_SHAPE(b.board, pcbnew.SHAPE_T_POLY)
+        s.SetPolyShape(ps)
+        s.SetFilled(True)
+        s.SetWidth(0)
+        s.SetLayer(layer)
+        b.board.Add(s)
+
+
+def robot_body(b: Ladder, waist, on, wires, title, tx, cx=44.45):
+    """What both robot boards share. Two N20 motors and the W420 ball caster hang under
+    the board, 2 AAA cells sit on top, held by two zip ties. Shape: swept wings for the
+    motors, slim waist (half width `waist`), tail for the caster and the switch.
+    on: net of the switch's ON pin. wires: nets of the 4 motor wire pads.
+    The motors touch the board: no bottom copper between y = 11 and 23."""
+    h = ROBOT_H
+    b.joint_edge(0.0, socket=True)
+    right = [(21, 0, 0), (21, 2.4, 0.8), (24.2, 2.4, 1.0), (27.5, 6.4, 1.5), (27.5, 26.6, 1.5),
+             (24.6, 29.5, 1.0), *([(waist + 1.8, 29.5, 1.0)] if waist < 22 else []),
+             (waist, 32.0, 1.5), (waist, 41.8, 1.5),
+             (24.3, 46.6, 1.5), (24.3, 60.0, 1.0), (22.3, h, 1.0)]
+    shape(b, [(CX + u, y, r) for u, y, r in right] + [(CX - u, y, r) for u, y, r in right[::-1]],
+          closed=False)
+    for s in (-1, 1):                                  # windows above the motors
+        shape(b, [(CX + s * u, y, 0.9) for u, y in
+                  ((13.6, 12.6), (15.4, 10.8), (20.2, 10.8), (20.2, 21.4), (18.4, 23.2), (13.6, 23.2))])
+    for win in (((-6.3, 11.6), (6.3, 11.6), (6.3, 23.4), (-6.3, 23.4)),      # under the cells
+                ((-7.6, 26.4), (7.4, 26.4), (7.4, 41.4), (-7.6, 41.4)),
+                ((-8.2, 49.4), (2.2, 49.4), (3.2, 50.4), (3.2, 56.2), (-8.2, 56.2))):
+        shape(b, [(CX + u, y, 1.0 if u not in (2.2, 3.2) else 0.5) for u, y in win])
+    for x in (12.7, 39.3):                             # two zip ties, 2.5 mm wide
+        for y in TIES:
+            b.window(x - 0.8, y - 1.7, x + 0.8, y + 1.7, 0.75)
+
+    # mechanics, sizes as in github.com/abourdim/4wd_camera_robot_neo (z for a 1.0 mm board)
+    n20 = [("bracket_n20_m2.wrl", (0, 0, 0.6), (0, 0, 0)),
+           ("motor_n20.step", (-8.1, 0, -6.0), (0, 90, 0)),
+           ("wheel_n20_43x19.step", (-19.9, 0, 0.6), (0, 0, 0))]
+    mech(b, "M1", "N20 left", 2.0, 17.0, ((0, -9), (0, 9)), 2.2, n20)
+    mech(b, "M2", "N20 right", 50.0, 17.0, ((0, -9), (0, 9)), 2.2, n20, rot=180)
+    mech(b, "CST1", "W420 ball caster", CX, 49.5, ((-20, 0), (20, 0)), 3.2,
+         [("caster_w420.step", (0, 0, -7.5), (0, 0, 0)),
+          ("standoff_m3_6mm5_pair.wrl", (0, 0, 0.6), (0, 0, 0))])
+
+    bt = b.footprint("Battery", "BatteryHolder_Keystone_2468_2xAAA", "BT1", 19.65, 59.5, rot=90,
+                     value="2xAAA 3V")
+    b.setnet(bt, 1, "BATP")
+    b.setnet(bt, 2, "GND")
+    for p in list(bt.Pads()):                # the zip ties do the job of its two screws
+        if p.GetNumber() == "":
+            bt.Remove(p)
+    for item in list(bt.GraphicalItems()):
+        if item.GetLayer() == FS:
+            bt.Remove(item)
+    slide_switch(b, "SW1", 7.6, 59.5, ("", "BATP", on))
+
+    c1 = b.footprint("Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", "C1", cx, 58.0,
+                     value="470uF 10V")
+    b.setnet(c1, 1, "3V")
+    b.setnet(c1, 2, "GND")
+    for i, (x, net) in enumerate(zip((8.5, 12.0, 40.0, 43.5), wires)):    # motor wires
+        b.pad_fp(f"W{i + 1}", x, 26.3, net, 2.2, 1.1)
+    b.jumper("JP1", 12.6, 4.9, ("P2", "P1", "P0"), "SA")
+    b.jumper("JP2", 39.4, 4.9, ("P0", "P1", "P2"), "SB")
+
+    # P0, P1, P2 to both jumpers: three lanes below the socket (F.Cu)
+    for net, y, xl, xv, xr in (("P0", 7.35, 14.5, 15.0, 37.5), ("P1", 8.0, 12.6, 20.5, 39.4),
+                               ("P2", 8.65, 10.7, 31.5, 41.3)):
+        b.track([(xl, 5.6), (xl, y), (xr, y), (xr, 5.6)], net, F)
+        b.track([(xv, 0), (xv, y)], net, B, 0.3)
+        b.via(xv, y, net)
+    b.track([(19.65, 59.5), (17.2, 57.05), (9.0, 57.05), (7.6, 58.45), (7.6, 59.5)], "BATP", B, 0.8)
+    b.track([(32.35, 59.5), (33.4, 60.55), (cx - 0.05, 60.55), (cx + 2.5, 58.0)], "GND", B, 0.8)
+    for xl, names in ((10.7, ("P2", "P1", "P0")), (37.5, ("P0", "P1", "P2"))):
+        for i, t in enumerate(names):
+            b.text(t, xl + 1.9 * i, 6.75, 0.8)
+    b.text("LEFT: P0", 12.6, 2.9, 0.9, bold=True)
+    b.text("RIGHT: P1", 39.4, 2.9, 0.9, bold=True)
+    for i, (x, xt) in enumerate(((8.5, 6.6), (12.0, 10.25), (40.0, 41.75), (43.5, 45.4))):
+        t = "+" if wires[i] == "VM" else "-"
+        b.text(t, xt, 26.3, 1.0, bold=True)
+        b.text(t, x, 24.3, 1.0, layer=BS, bold=True)
+    b.text("3V ONLY", 3.9, 17.0, 1.1, bold=True, rot=90)
+    b.text("NO LIPO", 48.1, 17.0, 1.1, bold=True, rot=90)
+    for s in (-1, 1):                                  # speed stripes on the wings
+        for k in range(5):
+            y = 11.6 + 2.2 * k
+            b.silk_line((CX + s * 24.4, y + 1.4), (CX + s * 26.6, y), 0.45)
+    b.text("ON", 9.9, 55.9, 0.8, bold=True)
+    b.text("OFF", 5.6, 55.9, 0.8, bold=True)
+    b.text("2 AAA", CX, 44.9, 0.9, bold=True)
+    for t, x, y in (("+", 17.5, 60.0), ("-", 34.6, 58.0)):
+        b.text(t, x, y, 1.0, bold=True)
+    logo(b, 39.4, 6.3, BS)
+    b.text("powered by", 11.8, 5.3, 0.8, layer=BS)
+    b.text("workshop-diy.org", 11.8, 7.0, 0.95, layer=BS, bold=True)
+    b.text("workshop-diy.org", CX, 24.9, 0.95, bold=True)
+    b.text(title, tx, 45.1, 1.2, layer=BS, bold=True)
+
+
+def putter(b: Ladder):
+    def put(lib, name, ref, x, y, rot, val, nets, model=""):
+        fp = b.footprint(lib, name, ref, x, y, rot=rot, value=val, model=model)
+        for i, n in enumerate(nets):
+            b.setnet(fp, i + 1, n)
+        return fp
+    return put
+
+
+def robot(b: Ladder):
+    """Light version, SMD parts. Battery + -> switch -> Q3 (P-MOSFET: cells put in
+    backwards do nothing) -> VM -> motors, and through D3 to the micro:bit's 3V. D3 keeps
+    the USB supply out of the cells. Q1, Q2 switch the motors' - side: forwards only."""
+    robot_body(b, 19.8, "SWO", ("VM", "MA", "MB", "VM"), "8 ROBOT", 23.0)
+    put = putter(b)
+    R12 = "R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
+    for ref, x, y, rot, val, nets in (("Q1", 9.0, 33.4, 90, "AO3400A", ("GA", "GND", "MA")),
+                                      ("Q2", 43.0, 33.4, 90, "AO3400A", ("GB", "GND", "MB")),
+                                      ("Q3", 11.1, 48.0, 270, "AO3401A", ("GND", "VM", "SWO"))):
+        put("Package_TO_SOT_SMD", "SOT-23_Handsoldering", ref, x, y, rot, val, nets, "SOT-23")
+    for ref, x, y, val, nets in (("R1", 9.0, 37.4, "100", ("GA", "SA")),
+                                 ("R2", 43.0, 37.4, "100", ("GB", "SB")),
+                                 ("R3", 9.0, 40.2, "100k", ("GA", "GND")),
+                                 ("R4", 43.0, 40.2, "100k", ("GND", "SB"))):
+        put("Resistor_SMD", R12, ref, x, y, 0, val, nets, "R_1206_3216Metric")
+    for ref, x, y, rot, nets in (("D1", 10.2, 29.2, 0, ("VM", "MA")),
+                                 ("D2", 41.8, 29.2, 180, ("VM", "MB")),
+                                 ("D3", 41.6, 47.25, 90, ("3V", "VM"))):
+        put("Diode_SMD", "D_SOD-123", ref, x, y, rot, "B5819W", nets)
+    # jumper bars -> gate resistors, in the two strips beside the cells
+    for net, xb, xv, xl in (("SA", 12.6, 16.6, 15.6), ("SB", 39.4, 35.4, 35.7)):
+        b.track([(xb, 4.2), (xv, 4.2)], net, F)
+        b.via(xv, 4.2, net)
+        b.track([(xv, 4.2), (xv, 9.6)], net, B)
+        b.via(xv, 9.6, net)
+        b.track([(xv, 9.6), (xl, 9.6 + abs(xv - xl)), (xl, 34.8 if net == "SA" else 37.9)], net, F)
+    b.track([(15.6, 34.8), (13.0, 37.4), (10.55, 37.4)], "SA", F)
+    b.track([(35.7, 37.9), (36.6, 38.8), (44.55, 38.8)], "SB", F)
+    b.track([(44.55, 37.4), (44.55, 40.2)], "SB", F)
+    b.track([(7.45, 40.2), (7.45, 35.5), (8.05, 34.9)], "GA", F)
+    b.track([(41.45, 37.4), (41.45, 35.5), (42.05, 34.9)], "GB", F)
+    # motors' - side: wire pad, diode, MOSFET
+    b.track([(12.0, 26.3), (11.85, 29.2), (11.85, 29.7), (9.9, 31.65), (9.0, 31.9)], "MA", F, 0.8)
+    b.track([(40.0, 26.3), (40.15, 29.2), (40.15, 29.7), (42.1, 31.65), (43.0, 31.9)], "MB", F, 0.8)
+    # battery + -> switch -> Q3 -> VM
+    b.track([(9.6, 59.5), (9.6, 58.5), (10.6, 57.5), (10.6, 50.0), (11.1, 49.5)], "SWO", F, 0.8)
+    b.track([(10.15, 46.5), (10.15, 43.2)], "VM", F, 0.8)
+    b.track([(7.1, 43.2), (44.9, 43.2)], "VM", F, 0.9)
+    b.track([(41.6, 43.2), (41.6, 45.6)], "VM", F, 0.6)
+    for xw, xd in ((8.5, 7.1), (43.5, 44.9)):
+        b.track([(xw, 26.3), (xd, 27.7), (xd, 43.2)], "VM", B, 0.7)
+        b.via(xd, 43.2, "VM")
+        b.via(xd, 42.4, "VM")
+        b.track([(xd, 42.4), (xd, 43.2)], "VM", F, 0.7)
+        b.track([(xw, 26.3), (8.55 if xw < 26 else 43.45, 29.2)], "VM", F, 0.8)
+    # D3 -> capacitor, and up to 3V
+    b.track([(41.6, 48.9), (41.6, 55.15), (44.45, 58.0)], "3V", F, 0.5)
+    b.track([(41.6, 48.9), (38.3, 48.9), (34.4, 45.0)], "3V", F, 0.5)
+    b.via(34.4, 45.0, "3V")
+    b.track([(34.4, 45.0), (34.4, 41.6)], "3V", B, 0.5)
+    b.via(34.4, 41.6, "3V")
+    b.track([(34.4, 41.6), (34.4, 11.0), (33.3, 9.9)], "3V", F, 0.5)
+    b.via(33.3, 9.9, "3V")
+    b.track([(33.3, 9.9), (33.3, 3.7), (37.0, 0)], "3V", B, 0.5)
+    # GND: joint -> MOSFETs -> battery -
+    b.track([(9.5, 0), (9.0, 0.5), (9.0, 9.4), (9.8, 9.75), (13.4, 9.75), (14.3, 10.65), (14.3, 24.5)],
+            "GND", F, 0.4)
+    b.via(14.3, 24.5, "GND")
+    b.track([(14.3, 24.5), (14.3, 35.4), (13.5, 36.2), (10.8, 36.2)], "GND", B, 0.4)
+    b.track([(11.15, 34.9), (10.8, 35.25), (10.8, 43.65), (14.55, 47.4), (28.3, 47.4),
+             (32.35, 51.45), (32.35, 59.5)], "GND", B, 0.8)
+    b.track([(9.95, 34.9), (11.15, 34.9)], "GND", F, 0.5)
+    b.via(11.15, 34.9, "GND")
+    b.track([(10.55, 40.2), (12.0, 40.2)], "GND", F, 0.4)
+    b.via(12.0, 40.2, "GND")
+    b.track([(12.0, 40.2), (10.8, 40.2)], "GND", B, 0.4)
+    b.track([(12.05, 46.5), (12.05, 44.9)], "GND", F, 0.4)
+    b.via(12.05, 44.9, "GND")
+    b.track([(42.5, 0), (43.0, 0.5), (43.0, 9.4), (42.2, 9.75), (38.1, 9.75), (37.2, 10.65),
+             (37.2, 24.5)], "GND", F, 0.4)
+    b.via(37.2, 24.5, "GND")
+    b.track([(37.2, 24.5), (37.2, 35.4), (38.0, 36.2), (41.2, 36.2)], "GND", B, 0.4)
+    b.track([(43.95, 34.9), (43.95, 33.7), (43.65, 33.4), (40.85, 33.4)], "GND", F, 0.4)
+    b.via(40.85, 33.4, "GND")
+    b.track([(40.85, 33.4), (41.2, 33.75), (41.2, 43.8), (33.55, 51.45), (32.35, 52.65)],
+            "GND", B, 0.7)
+    b.track([(41.45, 40.2), (40.0, 40.2)], "GND", F, 0.4)
+    b.via(40.0, 40.2, "GND")
+    b.track([(40.0, 40.2), (41.2, 40.2)], "GND", B, 0.4)
+
+    for t, x, y in (("Q1", 9.0, 33.4), ("Q2", 43.0, 33.4), ("Q3", 11.1, 48.0), ("R1", 9.0, 37.4),
+                    ("R2", 43.0, 37.4), ("R3", 9.0, 40.2), ("R4", 43.0, 40.2), ("D1", 10.2, 29.2),
+                    ("D2", 41.8, 29.2), ("D3", 41.6, 47.25)):
+        b.text(t, x, y, 0.8)                           # under the part, to find its place
+
+
+def robot_tht(b: Ladder):
+    """The same robot with through-hole parts only, for children to solder. Q1, Q2 are
+    BC337-40 (flat side to the left) or 2N2222 in TO-92: match its legs to the letters
+    C B E, as some makes have C and E swapped (flat side to the right). No P-MOSFET needed: with the cells in backwards,
+    only the few mA that the base resistors let through can flow, and D3 blocks the rest."""
+    robot_body(b, 23.0, "VM", ("MA", "VM", "VM", "MB"), "8 ROBOT THT", 23.0, cx=45.0)
+    put = putter(b)
+    DO41, RAX = "D_DO-41_SOD81_P7.62mm_Horizontal", "R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+
+    def own_k(fp, x, y):                                # the library's K would sit on a pad
+        for item in list(fp.GraphicalItems()):
+            if item.GetLayer() == FS and hasattr(item, "GetText"):
+                fp.Remove(item)
+        b.text("K", x, y, 0.9, bold=True)
+
+    for s, m, sig, q, d, r in ((1, "MA", "SA", "Q1", "D1", "R1"), (-1, "MB", "SB", "Q2", "D2", "R2")):
+        def X(v, s=s):                                  # mirrored on the right side
+            return v if s > 0 else 52 - v
+        bn = "B" + m
+        xd = X(4.9) if s > 0 else 47.3
+        dio = put("Diode_THT", DO41, d, xd, 30.6, 270, "1N5819", ("VM", m))
+        put("Resistor_THT", RAX, r, X(9.2), 30.0, 270, "470", (sig, bn))
+        put("Package_TO_SOT_THT", "TO-92_Inline_Wide", q, X(9.2), 39.7, 270, "BC337-40 or 2N2222", (m, bn, "GND"))
+        # motor + from the battery strip, motor - to the transistor and the diode
+        b.track([(X(12.0), 26.3), (X(10.25), 24.55), (X(6.7), 24.55), (xd, 26.35), (xd, 30.6)],
+                "VM", F, 0.5)
+        b.track([(X(8.5), 26.3), (X(7.0), 27.8), (X(7.0), 37.5), (X(9.2), 39.7)], m, F, 0.7)
+        b.track([(xd, 38.22), (X(6.28), 38.22), (X(7.0), 37.5)], m, F, 0.7)
+        b.track([(X(9.2), 37.62), (X(10.7), 39.12), (X(10.7), 40.74), (X(9.2), 42.24)], bn, F)
+        own_k(dio, xd, 28.9)
+        b.text("470", X(9.2), 33.8, 0.9, rot=90)
+        b.text(q, X(9.2) + 1.1, 43.5, 0.8, rot=90)
+        for t, y in zip("CBE", (39.9, 42.24, 44.78)):  # a 2N2222 may have C and E swapped
+            b.text(t, X(9.2) - 2.6, y, 0.9, bold=True)
+    own_k(put("Diode_THT", DO41, "D3", 41.6, 54.9, 90, "1N5819", ("3V", "VM")), 41.6, 56.6)
+
+    # jumper bars -> base resistors
+    for net, xb, xv, xl, xr in (("SA", 12.6, 16.6, 15.6, 9.2), ("SB", 39.4, 35.4, 35.8, 42.8)):
+        b.track([(xb, 4.2), (xv, 4.2)], net, F)
+        b.via(xv, 4.2, net)
+        b.track([(xv, 4.2), (xv, 9.6)], net, B)
+        b.via(xv, 9.6, net)
+        b.track([(xv, 9.6), (xl, 9.6 + abs(xv - xl)), (xl, 28.4)], net, F)
+        b.via(xl, 28.4, net)
+        k = 1 if xr > xl else -1
+        b.track([(xl, 28.4), (xl + 1.6 * k, 30.0), (xr, 30.0)], net, B)
+    # VM: switch -> bus -> up beside the cells to the motors, and to D3
+    b.track([(9.6, 59.5), (9.6, 58.5), (11.0, 57.1), (11.0, 47.9), (11.7, 47.2)], "VM", F, 0.8)
+    b.track([(11.7, 47.2), (41.6, 47.28)], "VM", F, 0.8)
+    for xs, xw in ((14.3, 12.0), (37.7, 40.0)):
+        b.track([(xs, 47.2), (xs, 28.6), (xw, 26.3)], "VM", F, 0.7)
+    # D3 -> capacitor, and up to 3V
+    b.track([(41.6, 54.9), (44.7, 58.0), (45.0, 58.0)], "3V", F, 0.5)
+    b.track([(41.6, 54.9), (40.85, 54.15), (40.85, 50.9), (39.6, 49.65), (35.65, 49.65),
+             (34.4, 48.4)], "3V", F, 0.5)
+    b.via(34.4, 48.4, "3V")
+    b.track([(34.4, 48.4), (34.4, 45.6)], "3V", B, 0.5)
+    b.via(34.4, 45.6, "3V")
+    b.track([(34.4, 45.6), (34.4, 11.0), (33.3, 9.9)], "3V", F, 0.5)
+    b.via(33.3, 9.9, "3V")
+    b.track([(33.3, 9.9), (33.3, 3.7), (37.0, 0)], "3V", B, 0.5)
+    # GND: both joint pads -> strip left of the cells -> transistors, battery -
+    b.track([(9.5, 0), (9.0, 0.5), (9.0, 9.4), (9.8, 9.75), (13.0, 9.75), (13.5, 10.25)], "GND", F, 0.4)
+    b.via(13.5, 10.25, "GND")
+    b.track([(42.5, 0), (43.0, 0.5), (43.0, 9.4), (42.2, 9.75), (39.0, 9.75), (38.5, 10.25)],
+            "GND", F, 0.4)
+    b.via(38.5, 10.25, "GND")
+    b.track([(13.5, 10.25), (13.9, 10.65), (38.1, 10.65), (38.5, 10.25)], "GND", B, 0.3)
+    b.via(17.6, 10.65, "GND")
+    b.track([(17.6, 10.65), (17.0, 11.25), (17.0, 45.4)], "GND", F, 0.5)
+    b.via(17.0, 45.4, "GND")
+    b.track([(17.0, 45.4), (17.0, 47.4)], "GND", B, 0.5)
+    b.track([(9.2, 44.78), (11.82, 47.4), (28.3, 47.4), (32.35, 51.45), (32.35, 59.5)], "GND", B, 0.8)
+    b.track([(42.8, 44.78), (40.4, 44.78), (32.35, 52.83)], "GND", B, 0.8)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     for name, build in (("board_1_base", base), ("board_2_lights", lights),
                         ("board_3_servo", servo), ("board_4_servo90", servo90),
                         ("board_5_oled", oled), ("board_6_joystick", joystick),
-                        ("board_7_buttons", buttons)):
+                        ("board_7_buttons", buttons), ("board_8_robot", robot), ("board_8_robot_tht", robot_tht)):
         b = Ladder().at(0)
         build(b)
         b.save(os.path.join(out, name, name + ".kicad_pcb"))
@@ -693,6 +1064,7 @@ def main():
     oled(b.at(BASE_H + LIGHTS_H + SERVO_H + SERVO90_H + 4 * gap))
     joystick(b.at(BASE_H + LIGHTS_H + SERVO_H + SERVO90_H + OLED_H + 5 * gap))
     buttons(b.at(BASE_H + LIGHTS_H + SERVO_H + SERVO90_H + OLED_H + JOY_H + 6 * gap))
+    robot(b.at(BASE_H + LIGHTS_H + SERVO_H + SERVO90_H + OLED_H + JOY_H + KEYS_H + 7 * gap))
     path = os.path.join(out, "ladder_preview", "ladder_preview.kicad_pcb")
     b.save(path)
     with open(path, encoding="utf-8") as f:                    # taller than an A4 sheet

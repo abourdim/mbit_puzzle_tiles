@@ -203,7 +203,7 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <section class="band" id="ladder">
   <div class="wrap">
     <h2>The ladder: generic boards you can keep adding</h2>
-    <p class="lead">A base screws onto the micro:bit V2. Every other board has the same socket on top and the same knob at the bottom, so you can add another one below. Try it: stack some boards and choose their pins.</p>
+    <p class="lead">A base screws onto the micro:bit V2. Every other board has the same socket on top and the same knob at the bottom, so you can add another one below. The robot always comes last. Try it: stack some boards and choose their pins.</p>
     <div class="build">
       <div class="stage"><svg id="lad" viewBox="-4 -12 60 80" role="img" aria-label="The ladder you are building"></svg></div>
       <div>
@@ -214,6 +214,7 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
           <button type="button" data-add="oled">+ Screen</button>
           <button type="button" data-add="joy">+ Joystick</button>
           <button type="button" data-add="keys">+ Buttons</button>
+          <button type="button" data-add="robot">+ Robot</button>
           <button type="button" data-add="own">+ Your own board</button>
           <button type="button" id="ladReset">Reset</button>
         </div>
@@ -258,6 +259,8 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
             <tr><td><b>5 Screen</b><br>0.96″ OLED, 128 × 64, SDA and SCL by jumper</td><td>42 × 37 mm</td><td>1.9 g</td></tr>
             <tr><td><b>6 Joystick</b><br>Xbox 360 type stick, X, Y and button by jumper</td><td>42 × 24 mm</td><td>1.9 g</td></tr>
             <tr><td><b>7 Buttons</b><br>Five 12 × 12 mm buttons on one pin</td><td>42 × 42 mm</td><td>3.2 g</td></tr>
+            <tr><td><b>8 Robot, for kids</b><br>2 N20 motors, ball caster, 2 AAA, parts with legs</td><td>55 × 62 mm</td><td>4.7 g</td></tr>
+            <tr><td><b>8 Robot, SMD</b><br>The same robot, a little lighter</td><td>55 × 62 mm</td><td>4.5 g</td></tr>
           </tbody>
         </table>
         <p class="note" style="margin-top:8px">Sizes leave out the knob. Weights are calculated, without parts.</p>
@@ -268,6 +271,8 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
         <p>The screen needs two pins for itself: SDA on P0 and SCL on P1 by default. Those are also the light pins, so use it instead of the lights, or leave the lights' jumpers open. Its pins must be in the order GND, VCC, SCL, SDA.</p>
         <p>The joystick uses P0 for X and P1 for Y by default, so choose one of lights, screen or joystick. Its button has a jumper too, left open by default.</p>
         <p>The five buttons share one pin through a voltage divider, P0 by default. Put them on P2 next to a screen.</p>
+        <p>The robot has its left motor on P0 and its right motor on P1 by default. It only drives forwards: stop one wheel to turn. Use 3 V N20 motors.</p>
+        <p class="warn">The robot takes 2 alkaline AAA cells, 3 V. Never a LiPo or a 6 V pack: it would break the micro:bit.</p>
         <h3 style="margin-top:22px">Designing your own board</h3>
         <ul style="padding-left:20px;margin:0">
           <li>42 mm wide, socket on the top edge, knob on the bottom edge.</li>
@@ -279,9 +284,10 @@ select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
       </div>
     </div>
     <div class="shots tall">
-      <figure><img src="img/ladder_front.png" alt="KiCad 3D view of the seven ladder boards pulled apart: base on the micro:bit, lights, servo, upright servo, screen, joystick, buttons" width="700" height="2600" loading="lazy"><figcaption>Front, boards pulled apart</figcaption></figure>
-      <figure><img src="img/ladder_back.png" alt="Drawing of the seven ladder boards from the back, with pads, tracks and contact names" width="700" height="3062" loading="lazy"><figcaption>Back side</figcaption></figure>
+      <figure><img src="img/ladder_front.png" alt="KiCad 3D view of the eight ladder boards pulled apart: base on the micro:bit, lights, servo, upright servo, screen, joystick, buttons, robot" width="900" height="2860" loading="lazy"><figcaption>Front, boards pulled apart</figcaption></figure>
+      <figure><img src="img/ladder_back.png" alt="Drawing of the eight ladder boards from the back, with pads, tracks and contact names" width="700" height="3499" loading="lazy"><figcaption>Back side</figcaption></figure>
     </div>
+    <figure style="margin:28px 0 0"><img src="img/board_8_robot_tht.png" alt="Robot board, version for kids: finished robot, parts to solder, bare board and parts list" width="2000" height="1572" loading="lazy" style="width:100%;height:auto;border-radius:12px"><figcaption>Board 8, the robot, in the version that children can solder</figcaption></figure>
   </div>
 </section>
 
@@ -465,6 +471,8 @@ basic.forever(function () {
       <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/board_5_oled"><b>Ladder 5: screen</b><span>0.96″ OLED 128 × 64, KiCad 9</span></a>
       <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/board_6_joystick"><b>Ladder 6: joystick</b><span>Xbox 360 type stick, KiCad 9</span></a>
       <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/board_7_buttons"><b>Ladder 7: buttons</b><span>Five 12 mm buttons on one pin, KiCad 9</span></a>
+      <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/board_8_robot_tht"><b>Ladder 8: robot for kids</b><span>Parts with legs, easy to solder, KiCad 9</span></a>
+      <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/board_8_robot"><b>Ladder 8: robot, SMD</b><span>The lighter version, KiCad 9</span></a>
       <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/tile_A_feu"><b>Tile A in KiCad 9</b><span>Traffic light board, passes DRC with 0 errors</span></a>
       <a href="https://github.com/abourdim/mbit_puzzle_tiles/tree/main/tile_B_servo"><b>Tile B in KiCad 9</b><span>Servo board, passes DRC with 0 errors</span></a>
     </div>
@@ -553,9 +561,9 @@ basic.forever(function () {
   // Ladder builder. Units in the drawing are millimetres.
   const C = 26, X0 = 5, X1 = 47, PINS = ['P0', 'P1', 'P2'];
   const SIG = [-16.5, -11, -5.5, 5.5, 11, 16.5];
-  const HT = { base: 13.6, lights: 16, servo: 24, servo90: 38, oled: 36.8, joy: 24.2, keys: 41.5, own: 16 };
-  const NAME = { lights: 'Lights', servo: 'Servo', servo90: 'Servo 90°', oled: 'Screen', joy: 'Joystick', keys: 'Buttons', own: 'Your board' };
-  const make = k => k === 'lights' ? { k, rg: 'P0', y: 'P1' } : k === 'servo' || k === 'servo90' ? { k, sv: 'P2' } : k === 'oled' ? { k, scl: 'P1', sda: 'P0' } : k === 'joy' ? { k, jx: 'P0', jy: 'P1' } : k === 'keys' ? { k, ky: PINS.find(p => !boards.some(b => [b.rg, b.y, b.sv, b.scl, b.sda, b.jx, b.jy, b.ky].includes(p))) || 'P0' } : { k };
+  const HT = { base: 13.6, lights: 16, servo: 24, servo90: 38, oled: 36.8, joy: 24.2, keys: 41.5, robot: 62, own: 16 };
+  const NAME = { lights: 'Lights', servo: 'Servo', servo90: 'Servo 90°', oled: 'Screen', joy: 'Joystick', keys: 'Buttons', robot: 'Robot', own: 'Your board' };
+  const make = k => k === 'robot' ? { k, ml: 'P0', mr: 'P1' } : k === 'lights' ? { k, rg: 'P0', y: 'P1' } : k === 'servo' || k === 'servo90' ? { k, sv: 'P2' } : k === 'oled' ? { k, scl: 'P1', sda: 'P0' } : k === 'joy' ? { k, jx: 'P0', jy: 'P1' } : k === 'keys' ? { k, ky: PINS.find(p => !boards.some(b => [b.rg, b.y, b.sv, b.scl, b.sda, b.jx, b.jy, b.ky, b.ml, b.mr].includes(p))) || 'P0' } : { k };
   const start = () => [make('lights'), make('servo')];
   let boards = start();
   const $ = id => document.getElementById(id);
@@ -600,6 +608,13 @@ basic.forever(function () {
       jump(6, 15.2, b.jx, 'X') + jump(38.9, 3.7, b.jy, 'Y'),
     keys: b => body(41.5, 'var(--tileA)', '#d8efe3') + [[26, 7.9, '#2f62d6', 'up'], [13.4, 21.1, '#1f9d55', 'left'], [26, 21.1, '#e0483e', 'mid'], [38.6, 21.1, '#ffd400', 'right'], [26, 34.3, '#f4f4ef', 'down']].map(([x, y, c, n]) => `<rect x="${x - 6}" y="${y - 6}" width="12" height="12" rx=".8" fill="#22262a"/><circle cx="${x}" cy="${y}" r="4.8" fill="${c}"/>` + txt(x, y + .6, n, 1.9).replace('#f3f1e8', c === '#ffd400' || c === '#f4f4ef' ? '#15181b' : '#fff')).join('') +
       [[37.6, 4.6], [37.6, 8.2]].map(([x, y]) => `<rect x="${x}" y="${y}" width="3.2" height="1.6" fill="#15181b"/>`).join('') + [[10.1, 29.9], [40.3, 29.9]].map(([x, y]) => `<rect x="${x}" y="${y}" width="1.6" height="3.2" fill="#15181b"/>`).join('') + '<rect x="14" y="36" width="3.2" height="1.6" fill="#15181b"/>' + jump(8, 3.2, b.ky, 'Keys'),
+    robot: b => [[-18.9, 2], [51.9, -2]].map(([x, d]) => `<rect x="${x}" y="-4.5" width="19" height="43" rx="2.5" fill="#15181b" stroke="#6b7278" stroke-width=".3"/><rect x="${x + 3 + d / 2}" y="-.5" width="13" height="35" rx="1" fill="#ffd400"/>`).join('') +
+      `<rect x="-5" y="15.5" width="62" height="3" fill="#aeb4b9"/><path d="M${X0} 0${sock(0)}H${X1}V2.4H50.2L53.5 6.4V26.6L49 31.5V41.8L50.3 46.6V60L48.3 62H3.7L1.7 60V46.6L3 41.8V31.5L-1.5 26.6V6.4L1.8 2.4H${X0}Z" fill="var(--tileA)" stroke="#d8efe3" stroke-width=".2"/>` + half(0, false) +
+      [[5.8, 'M5.8 10.8H10.6L12.4 12.6V23.2H7.6L5.8 21.4Z'], [39.6, 'M46.2 10.8H41.4L39.6 12.6V23.2H44.4L46.2 21.4Z']].map(([x, p]) => `<path d="${p}" fill="#aeb4b9" stroke="#d8efe3" stroke-width=".2"/>`).join('') +
+      `<rect x="13.7" y="9.1" width="24.6" height="53" rx=".8" fill="#15181b"/>` + [[20.1, 50.5], [31.9, 14]].map(([x, y]) => `<rect x="${x - 5.2}" y="14" width="10.4" height="44.5" rx="1" fill="#f08a1d"/><rect x="${x - 5.2}" y="${y}" width="10.4" height="8" rx="1" fill="#2b2f34"/>` + txt(x, 37, 'AAA', 2.6)).join('') +
+      [32.9, 54.5].map(y => `<rect x="12.4" y="${y - 1.2}" width="27.2" height="2.4" fill="#fafaf5"/>`).join('') + [[2, 8], [2, 26], [50, 8], [50, 26], [6, 49.5], [46, 49.5]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i > 3 ? 2.7 : 1.8}" fill="#d9dee2"/>`).join('') +
+      `<rect x="3.2" y="57.3" width="8.8" height="4.4" rx=".3" fill="#aeb4b9"/><circle cx="46.2" cy="58" r="3.1" fill="#23408f" stroke="#f3f1e8" stroke-width=".2"/>` +
+      jump(10, 3.7, b.ml, 'Left', ['P2', 'P1', 'P0']).replace(/y="7\.6"/g, 'y="7.3"') + jump(36.8, 3.7, b.mr, 'Right').replace(/y="7\.6"/g, 'y="7.3"'),
     own: () => body(16, 'rgba(255,255,255,.06)', '#b4cdbf', 'stroke-dasharray="1 .7"') + txt(C, 11.6, 'your own board', 2.2)
   };
   const top = () => {
@@ -617,13 +632,19 @@ basic.forever(function () {
       if (b.rg) { use[b.rg].push(['rg', n]); use[b.y].push(['y', n]); }
       if (b.sv) use[b.sv].push(['sv', n]);
       if (b.ky) use[b.ky].push(['ky', n]);
+      if (b.ml) { use[b.ml].push(['mo', n]); use[b.mr].push(['mo', n]); if (b.ml === b.mr) out.push([0, `Both motors are on ${b.ml}: the robot can only drive straight.`]); }
       if (b.jx) { use[b.jx].push(['jx', n]); use[b.jy].push(['jy', n]); if (b.jx === b.jy) sameJ.push(n); }
       if (b.scl) { use[b.scl].push(['scl', n]); use[b.sda].push(['sda', n]); if (b.scl === b.sda) same.push(n); }
     });
+    if (boards.some(b => b.k === 'robot') && boards.slice(0, -1).reduce((h, b) => h + HT[b.k], 0) > 25) out.push([1, 'Too long in front of the wheels: the robot may tip forwards. Keep one short board, lights or joystick.']);
     for (const n of same) out.push([1, `${n}: SDA and SCL need two different pins.`]);
     for (const n of sameJ) out.push([1, `${n}: X and Y need two different pins.`]);
     for (const p of PINS) {
       const kinds = new Set(use[p].map(u => u[0])), scr = kinds.has('scl') || kinds.has('sda'), joy = kinds.has('jx') || kinds.has('jy');
+      if (kinds.has('mo')) {
+        if (kinds.size > 1) out.push([1, `${p} is used by a robot motor and something else. A motor needs its pin for itself.`]);
+        continue;
+      }
       if (kinds.has('ky')) {
         if (use[p].length > 1) out.push([1, `${p} is used by the buttons and something else. The buttons need their pin for themselves.`]);
         continue;
@@ -654,15 +675,16 @@ basic.forever(function () {
     let y = HT.base, parts = [];
     boards.forEach(b => { parts.push(`<g transform="translate(0 ${y})">${draw[b.k](b)}</g>`); y += HT[b.k]; });
     $('lad').innerHTML = parts.reverse().join('') + top();
-    $('lad').setAttribute('viewBox', `-3 -12 58 ${y + 20}`);
+    const wide = boards.some(b => b.k === 'robot');
+    $('lad').setAttribute('viewBox', `${wide ? -20 : -3} -12 ${wide ? 92 : 58} ${y + 20}`);
     $('ladList').innerHTML = `<li><b>1 Base</b><span class="note">always on top</span></li>` + boards.map((b, i) =>
-      `<li><b>${i + 2} ${NAME[b.k]}</b>` + (b.rg ? pick(i, 'rg', 'R + G', b.rg) + pick(i, 'y', 'Y', b.y) : '') + (b.sv ? pick(i, 'sv', 'Servo', b.sv) : '') + (b.scl ? pick(i, 'scl', 'SCL', b.scl) + pick(i, 'sda', 'SDA', b.sda) : '') + (b.jx ? pick(i, 'jx', 'X', b.jx) + pick(i, 'jy', 'Y', b.jy) : '') + (b.ky ? pick(i, 'ky', 'Keys', b.ky) : '') +
+      `<li><b>${i + 2} ${NAME[b.k]}</b>` + (b.rg ? pick(i, 'rg', 'R + G', b.rg) + pick(i, 'y', 'Y', b.y) : '') + (b.sv ? pick(i, 'sv', 'Servo', b.sv) : '') + (b.scl ? pick(i, 'scl', 'SCL', b.scl) + pick(i, 'sda', 'SDA', b.sda) : '') + (b.jx ? pick(i, 'jx', 'X', b.jx) + pick(i, 'jy', 'Y', b.jy) : '') + (b.ky ? pick(i, 'ky', 'Keys', b.ky) : '') + (b.ml ? pick(i, 'ml', 'Left', b.ml) + pick(i, 'mr', 'Right', b.mr) : '') +
       `<button type="button" data-del="${i}" aria-label="Remove board ${i + 2}" style="margin-left:auto;min-height:40px;padding:0 12px">Remove</button></li>`).join('');
     $('ladSay').innerHTML = check().map(([bad, t]) => `<p class="say${bad ? ' bad' : ''}">${t}</p>`).join('');
   };
   $('ladder').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.add && boards.length < 8) boards.push(make(b.dataset.add));
+    if (b.dataset.add && boards.length < 8) { const last = boards.at(-1)?.k === 'robot'; if (!last) boards.push(make(b.dataset.add)); else if (b.dataset.add !== 'robot') boards.splice(-1, 0, make(b.dataset.add)); }
     else if (b.dataset.del) boards.splice(+b.dataset.del, 1);
     else if (b.id === 'ladReset') boards = start();
     show();

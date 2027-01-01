@@ -10,11 +10,11 @@ servo and micro:bit, and program it with blocks.
 Small PCBs that fit together like jigsaw pieces and are soldered across
 castellated half-holes, to make one bigger board.
 
-Two versions: a **ladder** of 7 generic boards that you can keep extending, and a compact **two-tile** version.
+Two versions: a **ladder** of 8 generic boards that you can keep extending, and a compact **two-tile** version.
 
-## The ladder: 7 generic boards
+## The ladder: 8 generic boards
 
-<img src="png/ladder_front.png" alt="The seven ladder boards" width="380">
+<img src="png/ladder_front.png" alt="The eight ladder boards" width="380">
 
 Boards that chain downwards, all with the same joint, so you can keep adding boards at the bottom.
 
@@ -27,12 +27,14 @@ Boards that chain downwards, all with the same joint, so you can keep adding boa
 | `board_5_oled/` | 0.96" OLED screen, 128 × 64, SDA and SCL by jumper | 42 × 37 mm | 1.9 g |
 | `board_6_joystick/` | Xbox 360 type analog stick: X, Y and button by jumper | 42 × 24 mm | 1.9 g |
 | `board_7_buttons/` | Five 12 × 12 mm buttons on one pin (voltage divider) | 42 × 42 mm | 3.2 g |
+| `board_8_robot_tht/` | Robot for kids to solder: 2 N20 motors, ball caster, 2 AAA cells. Always the last board | 55 × 62 mm | 4.7 g |
+| `board_8_robot/` | The same robot, lighter, with SMD parts | 55 × 62 mm | 4.5 g |
 
 Sizes leave out the knob. Order all boards **1.0 mm thick** with **castellated holes**.
 
 **The joint.** Socket on the top edge, knob on the bottom edge, and 6 half-holes from left to right:
 `GND · P0 · P1 · [knob] · P2 · 3V · GND`, at 5.5, 11 and 16.5 mm on each side of the knob's centre.
-Every board passes all 6 straight through. These boards don't fit the two-tile version below.
+Every board passes all 6 straight through, except the robot, which ends the ladder. These boards don't fit the two-tile version below.
 
 **Choosing pins.** Each function has a solder jumper: a bar with three pads under it, P0, P1 and P2. Bridge the bar
 to **one** pad with a blob of solder. Nothing works until you do. For the program in this README:
@@ -45,6 +47,7 @@ to **one** pad with a blob of solder. Nothing works until you do. For the progra
 | Screen, `SDA` and `SCL` (instead of the lights) | P0 and P1 |
 | Joystick, `X` and `Y` (instead of the lights) | P0 and P1 |
 | Buttons, `KEYS` (instead of red and green) | P0 |
+| Robot, `LEFT` and `RIGHT` (instead of the lights) | P0 and P1 |
 
 **How many boards?** As many as you like, but they share three signal pins. Two boards on the same pin do the same
 thing. Don't solder a servo to the same pin as a light. Support long ladders with a backing plate, because the seams
@@ -64,6 +67,9 @@ in the servo (two M2 × 8 mm screws and nuts). The parts for each board are in t
 | 5 Screen | 0.96" 128 × 64 SSD1306 I2C module with its 4-pin header; 2 M2 × 8 mm screws + nuts |
 | 6 Joystick | Xbox 360 type analog stick; thumb cap |
 | 7 Buttons | 5 push buttons 12 × 12 mm with caps; resistors SMD 1206: 2.2 kΩ, 6.8 kΩ, 10 kΩ, 15 kΩ, 39 kΩ |
+| 8 Robot, both versions | 2 N20 gear motors, **3 V** type, with M2 brackets and 43 × 19 mm wheels; W420 ball caster; 2 M3 × 6.5 mm spacers; 2 M3 × 4 mm screws (top) and 2 M3 × 5 mm (caster); 4 M2 × 6 mm screws + nuts; 2×AAA holder Keystone 2468; slide switch SK12D07VG4; 470 µF / 10 V capacitor, 6.3 mm wide; 2 zip ties, 2.5 mm wide, 150 mm long, reusable |
+| 8 Robot, kids' version (`_tht`), add | 2 BC337-40 (or 2N2222) transistors; 2 × 470 Ω resistors, 1/4 W; 3 1N5819 diodes |
+| 8 Robot, SMD version, add | 2 AO3400A; 1 AO3401A; 3 B5819W (SOD-123); resistors SMD 1206: 2 × 100 Ω, 2 × 100 kΩ |
 
 **Protection diode.** Both servo boards have D1, a **1N5819** Schottky diode (40 V, 1 A, through-hole, DO-41), in series
 with the battery's +. If the battery wires are swapped, no current flows and the servo and capacitor are safe. Turn its
@@ -138,7 +144,38 @@ basic.forever(function () {        // up opens the barrier, down closes it
 })
 ```
 
-Made by `gen_ladder.py`. `ladder_preview/` shows the seven boards together and is not for ordering.
+**Robot.** Board 8 ends the ladder and turns the micro:bit into a small robot: two N20 motors and a ball caster under the board, two AAA
+cells on top. There are two versions of the same size. `board_8_robot_tht` has only parts with legs, for children to solder.
+`board_8_robot` is lighter and uses SMD parts.
+
+<img src="png/board_8_robot_tht.png" alt="Robot board, version for kids: finished robot, parts to solder, bare board and parts list" width="760">
+
+- **3 V only: 2 alkaline AAA cells.** Never a LiPo or a 6 V pack, there is no regulator. Rechargeable AAA (2 × 1.2 V) are too weak.
+- `LEFT` goes to P0 and `RIGHT` to P1 by default, the pins of the lights, screen and joystick. P2 stays free.
+- **Forwards only.** 1023 is full speed, 0 is stop. To turn left, stop the left wheel. If a wheel turns backwards, swap its two wires.
+- Use the 3 V type of N20. A 6 V motor runs at about half speed. Use small N20s: strong ones overload the diodes and transistors.
+- Switch the robot **off** before plugging in the USB cable.
+- Solder all small parts before you fix the motors, the caster and the battery holder: they cover the joints. The caster and
+  motor sizes are the ones of [4wd_camera_robot_neo](https://github.com/abourdim/4wd_camera_robot_neo).
+- Use reusable zip ties, or you must cut them to change the cells. Tighten them gently, the board is thin.
+- By calculation, the robot stays stable with one short board (lights or joystick) between the base and the robot. With the screen it may tip forwards.
+- **2N2222 instead of BC337-40:** match its legs to the letters C, B, E on the board. A PN2222A has the order E B C, so its flat side goes to
+  the right. A P2N2222A has the order C B E, so its flat side goes to the left, as drawn.
+
+Cells put in backwards do no harm by design: Q3 blocks them on the SMD version, and on the other one only a few mA can flow.
+Not tested on a real robot yet.
+
+```javascript
+basic.forever(function () {        // drive in a square
+    pins.analogWritePin(AnalogPin.P0, 1023)     // both wheels: forwards
+    pins.analogWritePin(AnalogPin.P1, 1023)
+    basic.pause(2000)
+    pins.analogWritePin(AnalogPin.P0, 0)        // left wheel stops: turn left
+    basic.pause(1000)
+})
+```
+
+Made by `gen_ladder.py`. `ladder_preview/` shows the eight boards (robot in SMD) together and is not for ordering.
 
 ---
 
@@ -271,14 +308,14 @@ The screws and nuts weigh more than both boards, so they matter most. Calculated
 
 | Path | Contents |
 |---|---|
-| `gen_ladder.py` | Generator for the seven ladder boards (uses `gen_tiles.py`) |
-| `board_1_base/` to `board_7_buttons/` | The ladder boards, one KiCad project each |
-| `ladder_preview/` | All seven ladder boards together (preview only, not for ordering) |
+| `gen_ladder.py` | Generator for the ladder boards (uses `gen_tiles.py`, and `logo_silk.json` for the logo on the robot) |
+| `board_1_base/` to `board_8_robot_tht/` | The ladder boards, one KiCad project each |
+| `ladder_preview/` | All eight ladder boards together (preview only, not for ordering) |
 | `gen_tiles.py` | Generator script (KiCad 9 `pcbnew` Python API). Change a number, run it again. |
 | `tile_A_feu/` | Tile A board |
 | `tile_B_servo/` | Tile B board |
 | `lesson/` | Source of the 3D lesson; `build.py` writes `docs/learn.html` |
-| `3dmodels/` | Simplified micro:bit V2, M3 screw + nut, SG90 servo, OLED and joystick 3D models, and the scripts that make them |
+| `3dmodels/` | Simplified micro:bit V2, M3 screw + nut, SG90 servo, OLED and joystick 3D models with the scripts that make them, and the robot's motor, bracket, wheel, caster and spacers |
 | `preview/` | Both tiles side by side (preview only, not for ordering) |
 | `png/` | Rendered previews |
 
@@ -293,7 +330,7 @@ kicad-cli pcb drc tile_A_feu/tile_A_feu.kicad_pcb
 kicad-cli pcb drc tile_B_servo/tile_B_servo.kicad_pcb
 ```
 
-Both tiles and all seven ladder boards pass DRC with 0 errors and 0 unconnected pads.
+Both tiles and all ladder boards, both robots included, pass DRC with 0 errors and 0 unconnected pads.
 
 ## Ordering notes
 

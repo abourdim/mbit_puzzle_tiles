@@ -28,7 +28,7 @@ logo.src = LOGO; document.querySelectorAll('img.logo').forEach(i => i.src = LOGO
 // ------------------------------------------------------------------ the ladder
 const root = new THREE.Group(); scene.add(root);
 const G = {}, parts = [];
-for (const [n, f] of [['base', 'board_1_base'], ['lights', 'board_2_lights'], ['servo', 'board_3_servo'], ['servo90', 'board_4_servo90'], ['oled', 'board_5_oled'], ['joy', 'board_6_joystick'], ['keys', 'board_7_buttons']]) { G[n] = new THREE.Group(); G[n].add(K.board(f)); root.add(G[n]); }
+for (const [n, f] of [['base', 'board_1_base'], ['lights', 'board_2_lights'], ['servo', 'board_3_servo'], ['servo90', 'board_4_servo90'], ['oled', 'board_5_oled'], ['joy', 'board_6_joystick'], ['keys', 'board_7_buttons'], ['robot', 'board_8_robot_tht']]) { G[n] = new THREE.Group(); G[n].add(K.board(f)); root.add(G[n]); }
 // part: appears in step `s` at time `d`, flying in from `from`
 const part = (g, node, x, y, z, s, d, from = [0, 0, 22], o = {}) => { node.position.set(x - 26, -y, z); G[g].add(node); const p = { g, node, home: node.position.clone(), i: ix[s], d, from, ...o }; parts.push(p); return p; };
 const blob = (g, x, y, back, s, d, sx = 1, sy = 1, sz = .7) => { const k = mesh(new THREE.SphereGeometry(1, 20, 12), M.solder); k.scale.set(sx, sy, sz); return part(g, k, x, y, back ? 0 : 1, s, d, null, { grow: [sx, sy, sz] }); };
@@ -72,6 +72,20 @@ const KEYS = { up: ['#2f62d6', 26, 7.9, 184], left: ['#1f9d55', 13.4, 21.1, 414]
 [['10k', 39.2, 9, 0], ['2k2', 39.2, 5.4, 0], ['6k8', 10.9, 31.5, 1], ['15k', 41.1, 31.5, 1], ['39k', 15.6, 36.8, 0]].forEach(([t, x, y, v], i) => { const q = K.res(t); q.rotation.z = v ? 0 : HALF; part('keys', q, x, y, 1, 'keys', 2 + i * .25); for (const e of [-1.55, 1.55]) blob('keys', x + (v ? 0 : e), y + (v ? e : 0), 0, 'keys', 3.2 + i * .25, .8, .8, .55); });
 Object.entries(KEYS).forEach(([n, [c, x, y]], i) => { const up = n === 'left' || n === 'mid' || n === 'right', q = K.button(c, up); KB[n] = q; part('keys', q, x, y, 1, 'keys', 3.8 + i * .35); for (const [a, b] of [[-6.25, 2.5], [6.25, 2.5], [-6.25, -2.5], [6.25, -2.5]]) blob('keys', x + (up ? b : a), y + (up ? a : b), 1, 'keys', 6.4, 1, 1, .9); });
 blob('keys', 12.5, 4.35, 0, 'keys', 7, .75, .95, .55); K.CONT.forEach(x => { blob('keys', x, 0, 0, 'keys', 2, .95, 1.15, .6); blob('keys', x, 0, 1, 'keys', 2, .95, 1.15, .6); });
+// robot board: everything fixed under it comes first, the cells last
+const mot = [K.n20(), K.n20()]; mot[1].rotation.z = Math.PI;
+[[9.2, 33.81], [42.8, 33.81]].forEach(([x, y], i) => { part('robot', K.axial(), x, y, 1, 'robot', 1.8 + i * .2, [0, 0, 20], { legs: 4.4 }); for (const e of [-3.81, 3.81]) blob('robot', x, y + e, 1, 'robot', 4.2, .8, .8, .8); });
+[[4.9, 34.41, Math.PI], [47.3, 34.41, Math.PI], [41.6, 51.09, 0]].forEach(([x, y, r], i) => { const q = K.diode(); q.rotation.z = r; part('robot', q, x, y, 1, 'robot', 2.3 + i * .2, [0, 0, 20], { legs: 4.4 }); for (const e of [-3.81, 3.81]) blob('robot', x, y + e, 1, 'robot', 4.2, 1, 1, .8); });
+[9.2, 42.8].forEach((x, i) => { part('robot', K.to92(), x, 42.24, 1, 'robot', 2.9 + i * .2, [0, 0, 20], { legs: 4.4 }); for (const e of [-2.54, 0, 2.54]) blob('robot', x, 42.24 + e, 1, 'robot', 4.2, .75, .75, .8); });
+{ const c = K.cap(); c.rotation.z = -HALF; part('robot', c, 46.25, 58, 1, 'robot', 3.4, [0, 0, 22], { legs: 4.4 }); const w = K.slide(); w.scale.x = -1; part('robot', w, 7.6, 59.5, 1, 'robot', 3.6); }
+[[2, 0], [50, 1]].forEach(([x, i]) => { part('robot', mot[i], x, 17, 0, 'robot', 4.8 + i * .5, [0, 0, -34]); for (const e of [-9, 9]) { part('robot', K.screw(2, 6), x, 17 + e, 2.2, 'robot', 6, [0, 0, 16], { spin: 1 }); } });
+for (const [y, px, m, e] of [[3, 12, M.red, -1], [-3, 8.5, M.black, -1], [3, 40, M.red, 1], [-3, 43.5, M.black, 1]]) { part('robot', tube([[e * 3.4, -17 - y, -5], [e * 4.6, -24.5 - y / 3, -6], [(px - 26) * .8, -27, -6], [px - 26, -26.3, -1], [px - 26, -26.3, 1.4]], .6, m, 30), 26, 0, 0, 'robot', 6.2, [0, 0, -14]); blob('robot', px, 26.3, 0, 'robot', 7, 1, 1, .8); }
+part('robot', K.caster(), 26, 49.5, 0, 'robot', 5.8, [0, 0, -30]); for (const x of [6, 46]) part('robot', K.screw(3, 6), x, 49.5, 2.8, 'robot', 6.6, [0, 0, 18], { spin: 1 });
+part('robot', K.aaa2(), 26, 35.6, 1, 'robot', 7.4, [0, 0, 34]); for (const y of [32.9, 54.5]) part('robot', K.tie(), 26, y, 1, 'robot', 9, [0, 0, 26]); blob('robot', 14.5, 4.95, 0, 'robot', 8.4, .75, .95, .55); blob('robot', 39.4, 4.95, 0, 'robot', 8.4, .75, .95, .55);
+K.CONT.forEach(x => { blob('robot', x, 0, 0, 'robot', 2, .95, 1.15, .6); blob('robot', x, 0, 1, 'robot', 2, .95, 1.15, .6); });
+// drive in a square: 2 s forwards, 1 s with the left wheel stopped (a quarter turn to the left)
+const DRIVE = [[0, 'd1'], [.15, 'd2'], [.3, 'd3'], [2, 'd4'], [2.15, 'd5']], AX = -30.6, WB = 87.8;
+const drive = (T) => { let th = 0, x = 0, y = 0, a = 0, b = 0; const q = .02, fw = 22, tr = WB * HALF; for (let u = 0; u < T; u += q) { const f = u % 3 < 2, l = f ? fw : 0, r = f ? fw : tr, v = (l + r) / 2; th += (r - l) / WB * q; x -= Math.sin(th) * v * q; y += Math.cos(th) * v * q; a += l * q; b += r * q; } return { th, x, y, a, b }; };
 // micro:bit
 part('base', K.microbit(), 26, 10.86, 1.05, 'mbit', .4, [0, 0, 34]);
 [4.41, 14.57, 26, 37.43, 47.59].forEach((x, i) => { part('base', K.screw(3, 6), x, 4, 2.75, 'mbit', 2.2 + i * .45, [0, 0, 24], { spin: 1 }); part('base', K.nut(3), x, 4, -2.45, 'mbit', 4.2 + i * .45, [0, 0, -16], { spin: 1 }); });
@@ -121,7 +135,7 @@ const paper = grp([...Array(70)].map((_, i) => { const k = mesh(new THREE.PlaneG
 let active = '', cur = 0, t = 0, playing = true, auto = false, hand = 'green'; const V = { gap: 0, flip: 0, dark: 0, mat: -.1, arm: Math.PI / 2, arm2: 0 }; const goal = { ...V };
 const LOOP = [[0, 'g1'], [.3, 'g2'], [.6, 'g3'], [.9, 'g4'], [5, 'y1'], [5.3, 'y2'], [5.6, 'y3'], [7, 'r1'], [7.3, 'r2'], [7.6, 'r3'], [7.9, 'r4']];
 const SCREEN = [[0, 's1'], [.3, 's2'], [.6, 's3'], [.9, 's4'], [5, 's5'], [5.3, 's6'], [5.6, 's7'], [5.9, 's8']];
-const sim = (s) => { const m = s.run; if (!m) return { l: '' }; if (m === 'screen') { const u = t % 10; let id; for (const [a, i] of SCREEN) if (u >= a) id = i; return { l: '', open: u > .3 && u < 5.3, id }; } if (m === 'loop') { const u = t % 12; let id; for (const [a, i] of LOOP) if (u >= a) id = i; return { l: u < .3 && t > 12 ? '' : u < 5 ? 'g' : u < 5.3 ? '' : u < 7.1 ? 'y' : u < 7.3 ? '' : 'r', open: u > .6 && u < 7.6, id }; } const h = m === 'hand' ? hand : t > .5 ? m : ''; return { l: { red: 'r', green: 'g', yellow: 'y' }[h] || '', open: m === 'hand' ? h === 'green' || (h === 'yellow' && V.wasOpen) : m === 'green', id: '' }; };
+const sim = (s) => { const m = s.run; if (!m) return { l: '' }; if (m === 'drive') { const u = t % 3; let id; for (const [a, i] of DRIVE) if (u >= a) id = i; return { l: '', id }; } if (m === 'screen') { const u = t % 10; let id; for (const [a, i] of SCREEN) if (u >= a) id = i; return { l: '', open: u > .3 && u < 5.3, id }; } if (m === 'loop') { const u = t % 12; let id; for (const [a, i] of LOOP) if (u >= a) id = i; return { l: u < .3 && t > 12 ? '' : u < 5 ? 'g' : u < 5.3 ? '' : u < 7.1 ? 'y' : u < 7.3 ? '' : 'r', open: u > .6 && u < 7.6, id }; } const h = m === 'hand' ? hand : t > .5 ? m : ''; return { l: { red: 'r', green: 'g', yellow: 'y' }[h] || '', open: m === 'hand' ? h === 'green' || (h === 'yellow' && V.wasOpen) : m === 'green', id: '' }; };
 const v3 = new THREE.Vector3(), world = (g, x, y, z) => v3.set(x - 26, -y, z).applyMatrix4(G[g].matrixWorld);
 const local = (g, x, y, z) => new THREE.Vector3(x - 26, -y, z).add(G[g].position);
 
@@ -129,24 +143,25 @@ function pose(dt) {
   const s = STEPS[cur], rate = dt ? 1 - Math.exp(-dt * 5) : 1;
   const all = s.all, show = (name) => !s.tray && !s.safe;
   goal.gap = s.gap || 0; goal.flip = s.flip && t > .2 ? 1 : 0; goal.dark = s.dark ? 1 : 0;
-  const mounted = cur >= ix.servo || (all && !s.bare); goal.mat = s.tray || s.safe ? 0 : mounted ? -60 : s.flip || (cur === ix.front && t < 1.4) ? -13 : cur >= ix.led && cur <= ix.jump ? (t < 6.6 && (cur === ix.led || cur === ix.cap || cur === ix.diode) ? -19 : -6) : -.1;
+  const mounted = cur >= ix.servo || (all && !s.bare); goal.mat = s.tray || s.safe ? 0 : s.robot ? -26.6 : mounted ? -60 : s.flip || (cur === ix.front && t < 1.4) ? -13 : cur >= ix.led && cur <= ix.jump ? (t < 6.6 && (cur === ix.led || cur === ix.cap || cur === ix.diode) ? -19 : -6) : -.1;
   for (const k of ['gap', 'dark', 'mat']) V[k] = lerp(V[k], goal[k], rate); V.flip = lerp(V.flip, goal.flip, dt ? 1 - Math.exp(-dt * 3.5) : 1);
   const m = sim(s); if (s.run) V.wasOpen = m.open;
   if (s.joy) V.jx = s.id === 'joyc' ? +$('#jx').value / 511.5 - 1 : t > 6 ? Math.sin((t - 6) * 1.4) : 0; else V.jx = 0; joy.userData.stick.rotation.y = V.jx * .4;
   if (s.keys) { if (s.id === 'keys') key = t > 8 ? ['up', '', 'down', ''][Math.floor((t - 8) / 1.3) % 4] : ''; if (key === 'up') V.door = 1; if (key === 'down') V.door = 0; for (const n in KB) { const c = KB[n].userData.cap; c.position.z = lerp(c.position.z, n === key ? -1.1 : 0, dt ? 1 - Math.exp(-dt * 25) : 1); } }
   const aGoal = s.keys ? (V.door ? Math.PI / 2 : 0) : s.joy ? (V.jx + 1) * Math.PI / 4 : s.id === 'guard' ? (t % 9 < 4.2 && t > .8 ? Math.PI / 2 + .55 * (1 - Math.cos((t % 9 - .8) * 3.7)) / 2 : Math.PI / 2) : m.open ? Math.PI / 2 : 0; V.arm += clamp(aGoal - V.arm, -3.2 * (dt || 9), 3.2 * (dt || 9));
   // boards
-  root.visible = show(); root.rotation.y = V.flip * Math.PI; root.position.z = V.flip * 1;
-  const stack = s.five ? ['base', 'servo', 'oled'] : s.joy ? ['base', 'servo', 'joy'] : s.keys ? ['base', 'servo', 'keys'] : s.pic ? ['base', 'lights', 'servo', 'servo90', 'oled', 'joy', 'keys'] : s.four ? ['base', 'lights', 'servo', 'servo90'] : ['base', 'lights', 'servo'];
+  root.visible = show(); root.rotation.y = V.flip * Math.PI; root.position.z = V.flip * 1; root.position.x = root.position.y = root.rotation.z = 0; if (s.robot) V.mat = -26.6;
+  if (s.robot) { const q = s.run === 'drive' ? drive(t % 12) : { th: 0, x: 0, y: 0, a: 0, b: 0 }; root.rotation.z = q.th; root.position.x = q.x - AX * Math.sin(q.th) * -1; root.position.y = q.y + AX - AX * Math.cos(q.th); mot[0].userData.wheel.rotation.x = -q.a / 21.5; mot[1].userData.wheel.rotation.x = q.b / 21.5; }
+  const stack = s.five ? ['base', 'servo', 'oled'] : s.joy ? ['base', 'servo', 'joy'] : s.keys ? ['base', 'servo', 'keys'] : s.robot ? ['base', 'robot'] : s.pic ? ['base', 'lights', 'servo', 'servo90', 'oled', 'joy', 'keys', 'robot'] : s.four ? ['base', 'lights', 'servo', 'servo90'] : ['base', 'lights', 'servo'];
   let y = 0; for (const k in G) G[k].visible = false; for (const k of stack) { G[k].visible = true; G[k].position.set(0, -y, 0); y += K.BH[k] + V.gap; }
   if (s.id === 'click') { const a = ease((t - .6) / 1.6), b = ease((t - 3.4) / 1.6); G.lights.position.z = 26 * (1 - a); const c = ease((t - 2.4) / 1.3); G.servo.position.z = Math.min(1, c * 1.4) * 22 * (1 - b); G.servo.position.y -= 26 * (1 - c); }
   if (s.four) { const a = ease((t - .5) / 1.8); G.servo90.position.z = 30 * (1 - a); G.servo90.position.y -= 8 * (1 - a); }
-  if (s.id === 'oled' || s.id === 'joy' || s.id === 'keys') { const a = ease((t - .4) / 1.5); G[s.id].position.z = 26 * (1 - a); }
+  if (s.id === 'oled' || s.id === 'joy' || s.id === 'keys' || s.id === 'robot') { const a = ease((t - .4) / 1.5); G[s.id].position.z = 26 * (1 - a); }
   // parts
   for (const p of parts) {
     let vis, k = 1;
     if (p.g === 'servo90') { vis = !!s.four; if (p.grow && t < p.d) vis = false; }
-    else if (p.g === 'oled' || p.g === 'joy' || p.g === 'keys') { vis = G[p.g].visible; if (s.id === p.g) { k = (t - p.d) / (p.grow ? .45 : p.fly || 1.1); vis = k > 0; } }
+    else if (p.g === 'oled' || p.g === 'joy' || p.g === 'keys' || p.g === 'robot') { vis = G[p.g].visible; if (s.id === p.g) { k = (t - p.d) / (p.grow ? .45 : p.fly || 1.1); vis = k > 0; } }
     else if (all) vis = !s.bare; else if (p.i < cur) vis = true; else if (p.i > cur) vis = false; else { k = (t - p.d) / (p.grow ? .45 : p.fly || 1.1); vis = k > 0; }
     if (p.until !== undefined) { if (cur === p.until) { k = 1; vis = t < 2; if (t > 1.2) k = 1 - (t - 1.2) / .8; } else if (cur > p.until || all) vis = false; }
     if (s.gap && p.grow && Math.abs(p.home.y) < .01) vis = false; p.node.visible = vis; if (!vis) continue; const e = ease(k);

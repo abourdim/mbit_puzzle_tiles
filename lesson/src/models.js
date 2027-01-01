@@ -33,7 +33,7 @@ export function board(name) {
   const caster = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })); caster.castShadow = true; caster.position.z = .5;
   const g = grp(face('F'), face('B'), side, caster);
   const gold = M.gold.clone(); gold.side = THREE.DoubleSide;
-  const ends = name === 'board_1_base' ? [[B.h, 1]] : [[0, -1], [B.h, 1]];
+  const ends = name === 'board_1_base' ? [[B.h, 1]] : name === 'board_8_robot_tht' ? [[0, -1]] : [[0, -1], [B.h, 1]];
   for (const [y, s] of ends) for (const x of CONT) {          // plated half-holes
     const c = new THREE.CylinderGeometry(.6, .6, 1, 16, 1, true, 0, Math.PI); c.rotateX(Math.PI / 2);
     const k = new THREE.Mesh(c, gold); k.position.set(x - 26, -y, .5); k.rotation.z = s * HALF; g.add(k);
@@ -42,7 +42,7 @@ export function board(name) {
 }
 const HALF = Math.PI / 2;
 export const CONT = [9.5, 15, 20.5, 31.5, 37, 42.5], NETS = ['GND', 'P0', 'P1', 'P2', '3V', 'GND'];
-export const BH = { base: 13.6, lights: 16, servo: 24, servo90: 38, oled: 36.8, joy: 24.2, keys: 41.5 };
+export const BH = { base: 13.6, lights: 16, servo: 24, servo90: 38, oled: 36.8, joy: 24.2, keys: 41.5, robot: 62 };
 
 export function microbit() {
   const W = 51.6, H = 42, s = new THREE.Shape(), r = 3;
@@ -109,6 +109,30 @@ export const button = (col, up) => {                    // 12 x 12 mm push butto
   const cap = grp(cyl(5.4, 3.2, C(col), 0, 0, 5.6, 5), cyl(3.3, 2.2, M.black, 0, 0, 3.6)), pins = [[-6.25, 2.5], [6.25, 2.5], [-6.25, -2.5], [6.25, -2.5]].map(([x, y]) => box(.3, 1, 4, M.steel, x, y, -2.6));
   const g = grp(box(12, 12, 3.4, M.black, 0, 0, .1), box(11.6, 11.6, .3, M.steel, 0, 0, 3.5), cap, pins); if (up) pins.forEach(p => { p.position.set(p.position.y, p.position.x, p.position.z); p.rotation.z = HALF; }); g.userData.cap = cap; return g;
 };
+// robot board: z 0 = the board's back, shaft and wheel towards -x
+export const n20 = () => {
+  const tyre = cyl(21.5, 19, M.black, 0, 0, -9.5, 21.5, 48), rim = cyl(17, 19.4, M.yellow, 0, 0, -9.7, 17, 48), hub = cyl(5, 20, M.dark, 0, 0, -10), sp = [0, 1, 2].map(i => { const b = box(30, 3.4, 20, C('#d9a900'), 0, 0, -10); b.rotation.z = i * Math.PI / 3; return b; });
+  const turn = grp(tyre, rim, hub, sp), w = grp(turn); turn.rotation.y = HALF; w.position.set(-19.9, 0, -5);
+  const sh = cyl(1.5, 9, M.steel); sh.rotation.y = -HALF; sh.position.set(-11, 0, -5);
+  const g = grp(box(9, 12, 10, M.gold, -2, 0, -10), box(15, 11.8, 10, M.steel, 10, 0, -10), box(2, 11, 9.6, M.white, 18.5, 0, -9.8), box(6.5, 13.6, .8, M.white, 0, 0, -10.9), box(6.5, .8, 10.4, M.white, 0, 6.5, -10.4), box(6.5, .8, 10.4, M.white, 0, -6.5, -10.4), box(6.5, 5, .8, M.white, 0, 9, -.8), box(6.5, 5, .8, M.white, 0, -9, -.8), sh, w);
+  g.userData.wheel = w; return g;
+};
+export const caster = () => { const s = new THREE.Shape([[-22, 4.6], [-4.7, 11.6], [0, 12.5], [4.7, 11.6], [22, 4.6], [25, 0], [22, -4.6], [4.7, -11.6], [0, -12.5], [-4.7, -11.6], [-22, -4.6], [-25, 0]].map(p => new THREE.Vector2(...p))); return grp(mesh(new THREE.ExtrudeGeometry(s, { depth: 2.5, bevelEnabled: false }), M.white, 0, 0, -9), box(17, 17, 12.5, M.white, 0, 0, -21.5), mesh(new THREE.SphereGeometry(7.5, 32, 20), M.steel, 0, 0, -19), [-20, 20].map(x => mesh(hex(3.1, 6.5, 1.5), M.gold, x, 0, -6.5))); };
+export const aaa2 = () => { const g = grp(box(24.6, 53, 2, M.black), box(1.2, 53, 9, M.black, -11.7), box(1.2, 53, 9, M.black, 11.7), box(1, 53, 6, M.black), box(24.6, 1.4, 11, M.black, 0, 25.8), box(24.6, 1.4, 11, M.black, 0, -25.8)); [-1, 1].forEach(s => { for (const [r, L, m, y] of [[5.1, 32, M.orange, s * 5], [5.15, 11.5, M.black, s * -16.5], [1.9, 1.6, M.steel, s * 22.9]]) { const c = cyl(r, L, m); c.geometry.rotateX(HALF); c.position.set(s * 5.9, y * (s > 0 ? 1 : 1), 7); g.add(c); } }); return g; };
+export const tie = () => grp(box(28, 2.5, 1.1, M.white, 0, 0, 13.2), box(28, 2.5, 1.1, M.white, 0, 0, -2.2), box(1.1, 2.5, 15.4, M.white, -13.5, 0, -1.6), box(1.1, 2.5, 15.4, M.white, 13.5, 0, -1.6), box(4.4, 4.6, 3.4, M.white, 15.4, 0, 9), box(1.1, 2.5, 7, M.white, 15.8, 0, 12));
+export const axial = () => {                         // 470 ohm resistor lying along y: yellow, violet, brown, gold
+  const c = (r, L, m, y) => { const k = cyl(r, L, m); k.geometry.rotateX(HALF); k.position.set(0, y, 1.5); return k; };
+  const legs = grp([3.81, -3.81].map(y => box(.6, .6, 1, M.steel, 0, y, -1)));
+  const g = grp(c(1.15, 5.6, C('#d8b98a'), 0), c(1.3, 1.2, C('#d8b98a'), 2.5), c(1.3, 1.2, C('#d8b98a'), -2.5), [['#ffd400', 1.5], ['#7a3fb0', .6], ['#7a4a22', -.3], ['#c9a227', -1.7]].map(([k, y]) => c(1.19, .5, C(k), y)), [3.5, -3.5].map(y => box(.6, 1.2, .6, M.steel, 0, y, 1.2)), legs);
+  g.userData.legs = (q) => legs.children.forEach(l => { const L = 3.4 + q * 11; l.scale.z = L; l.position.z = 1.8 - L / 2; }); g.userData.legs(0); return g;
+};
+export const to92 = () => {                          // flat side at -x, three legs along y
+  const s = new THREE.Shape(); s.moveTo(-1.6, -1.75); s.lineTo(-1.6, 1.75); s.absarc(0, 0, 2.37, 2.31, -2.31, true);
+  const legs = grp([2.54, 0, -2.54].map(y => box(.5, .5, 1, M.steel, 0, y, -1)));
+  const g = grp(mesh(new THREE.ExtrudeGeometry(s, { depth: 4.6, bevelEnabled: false }), M.black, 0, 0, 3.2), [2.54, 0, -2.54].map(y => tube([[0, y, .6], [0, y, 1.6], [0, y / 2, 3.3]], .28, M.steel, 8)), legs);
+  g.userData.legs = (q) => legs.children.forEach(l => { const L = 2.6 + q * 11; l.scale.z = L; l.position.z = .8 - L / 2; }); g.userData.legs(0); return g;
+};
+export const slide = () => grp(box(8.8, 4.4, 4.7, M.steel), box(2, 4, 2, M.black, -1, -3.4, 1.4), [-2, 0, 2].map(x => box(.5, .5, 3, M.steel, x, 0, -2.6)));
 export const battery = () => { const g = grp(box(58, 62, 14, M.black)); for (let i = 0; i < 4; i++) { const b = cyl(6.9, 46, M.orange); b.geometry.rotateX(HALF); b.position.set(-21.6 + i * 14.4, 0, 11); const b2 = cyl(6.95, 12, M.black); b2.geometry.rotateX(HALF); b2.position.set(-21.6 + i * 14.4, (i % 2 ? 1 : -1) * 17, 11); const tip = cyl(2.4, 2, M.steel); tip.geometry.rotateX(HALF); tip.position.set(-21.6 + i * 14.4, (i % 2 ? -1 : 1) * 24, 11); g.add(b, b2, tip); } return g; };
 export const iron = () => { const g = grp(cyl(.25, 12, M.steel, 0, 0, 0, 1.3), cyl(1.9, 22, M.steel, 0, 0, 12), cyl(4.2, 5, M.black, 0, 0, 31, 4.2), cyl(4.4, 44, C('#ffd400'), 0, 0, 36, 5), cyl(1.6, 30, M.black, 0, 0, 80)); const o = new THREE.Group(); o.add(g); g.scale.setScalar(.5); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(.55, -.5, .67).normalize()); return o; };
 export const wireTip = () => { const g = tube([[0, 0, 0], [-5, 1.5, 4], [-14, 4, 12], [-30, 6, 18]], .45, M.solder); return grp(g); };
