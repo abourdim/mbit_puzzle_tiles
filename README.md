@@ -51,8 +51,19 @@ thing. Don't solder a servo to the same pin as a light. Support long ladders wit
 are weak against bending.
 
 **Assembly.** Solder the joints first, then the resistors, LEDs, diode, capacitor, plug and terminal, then screw
-in the servo (two M2 × 8 mm screws and nuts). The parts are the same as in the parts list below, plus the diode.
+in the servo (two M2 × 8 mm screws and nuts). The parts for each board are in the next table.
 **Never connect the 6 V pack to 3V.**
+
+**Parts for each board.** Order only the lines for the boards you build.
+
+| Board | Parts |
+|---|---|
+| 1 Base | 5 M3 × 6 mm screws + nuts |
+| 2 Lights | 5 mm LEDs: 1 red, 1 yellow, 1 green; resistors SMD 1206: 2 × 220 Ω, 1 × 100 Ω (green) |
+| 3 Servo, or 4 Servo 90° (each) | SG90 servo; 2 M2 × 8 mm screws + nuts; 1N5819 diode; 470 µF / 10 V capacitor, 6.3 mm wide, 2.5 mm pitch; 1×3 pin header 2.54 mm; 2-pole screw terminal 2.54 mm; 4×AA battery holder |
+| 5 Screen | 0.96" 128 × 64 SSD1306 I2C module with its 4-pin header; 2 M2 × 8 mm screws + nuts |
+| 6 Joystick | Xbox 360 type analog stick; thumb cap |
+| 7 Buttons | 5 push buttons 12 × 12 mm with caps; resistors SMD 1206: 2.2 kΩ, 6.8 kΩ, 10 kΩ, 15 kΩ, 39 kΩ |
 
 **Protection diode.** Both servo boards have D1, a **1N5819** Schottky diode (40 V, 1 A, through-hole, DO-41), in series
 with the battery's +. If the battery wires are swapped, no current flows and the servo and capacitor are safe. Turn its
@@ -227,7 +238,7 @@ basic.forever(function () {
 })
 ```
 
-## Parts (BOM)
+## Parts (BOM), two-tile version
 
 | Ref | Part | Qty |
 |---|---|---|
@@ -260,7 +271,9 @@ The screws and nuts weigh more than both boards, so they matter most. Calculated
 
 | Path | Contents |
 |---|---|
-| `gen_ladder.py` | Generator for the three ladder boards (uses `gen_tiles.py`) |
+| `gen_ladder.py` | Generator for the seven ladder boards (uses `gen_tiles.py`) |
+| `board_1_base/` to `board_7_buttons/` | The ladder boards, one KiCad project each |
+| `ladder_preview/` | All seven ladder boards together (preview only, not for ordering) |
 | `gen_tiles.py` | Generator script (KiCad 9 `pcbnew` Python API). Change a number, run it again. |
 | `tile_A_feu/` | Tile A board |
 | `tile_B_servo/` | Tile B board |
@@ -272,12 +285,15 @@ The screws and nuts weigh more than both boards, so they matter most. Calculated
 Rebuild the boards and run the design check:
 
 ```bash
+python3 gen_ladder.py .
+for b in board_*/*.kicad_pcb; do kicad-cli pcb drc "$b"; done
+
 python3 gen_tiles.py .
 kicad-cli pcb drc tile_A_feu/tile_A_feu.kicad_pcb
 kicad-cli pcb drc tile_B_servo/tile_B_servo.kicad_pcb
 ```
 
-Both boards pass DRC with 0 errors and 0 unconnected pads.
+Both tiles and all seven ladder boards pass DRC with 0 errors and 0 unconnected pads.
 
 ## Ordering notes
 
