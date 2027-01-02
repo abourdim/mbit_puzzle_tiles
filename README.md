@@ -7,12 +7,82 @@ powered by [workshop-diy.org](https://workshop-diy.org)
 **For kids: [the 3D lesson](https://abourdim.github.io/mbit_puzzle_tiles/learn.html)** shows how to click the boards together, solder, mount the
 servo and micro:bit, and program it with blocks.
 
-Small PCBs that fit together like jigsaw pieces and are soldered across
-castellated half-holes, to make one bigger board.
+Small PCBs that fit together like jigsaw pieces to make one bigger board.
 
-Two versions: a **ladder** of 8 generic boards that you can keep extending, and a compact **two-tile** version.
+Three versions:
 
-## The ladder: 8 generic boards
+- **Plug-in ladder** (`plug_*`): 12 generic boards that plug and unplug with 2.54 mm pin headers. Cheapest boards to order.
+- **Soldered ladder** (`board_*`): boards 1 to 8, joined by solder across castellated half-holes. Smaller, flatter, and permanent.
+- **Two tiles**: the compact version, also soldered.
+
+## The plug-in ladder: no castellated holes
+
+<img src="png/plug_ladder.png" alt="The plug-in ladder boards" width="700">
+
+| Board | Size | Bare weight (calculated) |
+|---|---|---|
+| `plug_1_base/` | 50 × 21 mm | 1.6 g |
+| `plug_2_lights/` | 42 × 17.8 mm | 1.4 g |
+| `plug_3_servo/` | 42 × 29.6 mm | 1.7 g |
+| `plug_4_servo90/` | 42 × 38 mm | 2.1 g |
+| `plug_5_oled/` | 42 × 43.8 mm | 2.6 g |
+| `plug_6_joystick/` | 42 × 29.4 mm | 2.3 g |
+| `plug_7_buttons/` | 42 × 39.6 mm | 3.1 g |
+| `plug_8_robot_tht/` (for kids) | 55 × 77 mm | 5.7 g |
+| `plug_8_robot/` (SMD) | 55 × 77 mm | 5.5 g |
+| `plug_9_lipo/`, one 18650 cell | 42 × 84 mm | 6.5 g |
+| `plug_10_neopixel/`, 8 NeoPixels around a pen hole | 42 × 32.6 mm | 2.3 g |
+| `plug_11_battery90/`, board 9 with the cell across | 80 × 46 mm | 6.4 g |
+| `plug_12_robot_lion/`, robot on one 18650 cell | 80 × 78 mm | 8.7 g |
+
+Sizes leave out the puzzle tab and the pins, weights leave out all parts. Order them **1.0 mm thick**, with normal holes.
+
+**The joint.** Two right-angle 1×3 pin headers on the top edge, two right-angle 1×3 sockets on the bottom edge, and a
+5 × 4 mm puzzle tab between them. From left to right: `GND · P0 · P1 · [tab] · P2 · 3V · GND`. Slide the boards together
+in one flat line, pull them straight to unplug. The two groups
+are not at the same distance from the middle, so a board turned over does not fit.
+Plug-in boards and soldered boards don't fit together.
+
+**Headers to buy**, all 2.54 mm, single row, **right angle**, 3 pins:
+
+| Board | Pin headers (top) | Sockets (bottom) |
+|---|---|---|
+| Base | – | 2 |
+| Every other board | 2 | 2 |
+
+Solder the headers flat on the board and flush with its edge. The other parts and the pin jumpers are the same as for the
+soldered ladder below. On the joystick board the jumper pads are in the order P0, P1, P2.
+
+**Unplug only with the power off.** On the robot and battery boards the top pins carry 3 V when the switch is on. Only friction holds the boards, so lay a long ladder flat on a table.
+
+### Battery boards (9, 11 and 12)
+
+Same circuit on all three. The parts sit in outlined groups, one per job.
+
+- **Cell:** one 18650 in its holder, **or** one LiPo on the JST-PH or the screw terminal. Never two at once.
+- **Charging:** USB-C, 6 pins. The IP5306-I2C charges at up to about 2 A, so use a good cell of 2000 mAh or more.
+  A program can lower the current over I2C (address 0x75): bridge the SCL and SDA jumpers first (board 12 has two solder pads instead). Don't leave it charging alone.
+- **3 V for the ladder:** AP2112K-3.3, then a diode. The switch (SS12D10G5, LCSC C7431054) turns it on and off.
+- **5 V:** on the 2-pin header, started with the `5V ON` button. It switches itself off when almost nothing uses it.
+- **Protection:** DW01A + FS8205A against a flat, overfull or shorted cell, and AO3401A against a cell put in backwards.
+
+An adult solders this board and checks it with a meter before the first cell goes in.
+
+### Robot on one 18650 cell (12)
+
+Board 8's robot with the battery circuit above, all SMD. The cell lies across behind the wheels, and the ball caster is turned
+90° under it. The motors run straight from the cell, at 3.0 to 4.2 V, so check that yours accept 4.2 V. Forwards only.
+Left motor on P0, right motor on P1, unless you move the jumpers.
+
+### NeoPixel board (10)
+
+Eight 5050 NeoPixels in a ring around a 12 mm hole for a felt pen. Choose the data pin with the `DATA` jumper.
+For full brightness bridge `POWER` to 5V and run two wires from the 5 V header of a battery board to `5V IN`.
+Never bridge 5V and 3V together.
+
+Made by `gen_plug.py`, with the tracks drawn by `plug_router.cpp` and kept in `plug_routes.json`.
+
+## The soldered ladder: 8 generic boards
 
 <img src="png/ladder_front.png" alt="The eight ladder boards" width="380">
 
@@ -308,6 +378,8 @@ The screws and nuts weigh more than both boards, so they matter most. Calculated
 
 | Path | Contents |
 |---|---|
+| `plug_1_base/` … `plug_12_robot_lion/` | The plug-in ladder, one KiCad board each |
+| `gen_plug.py`, `plug_router.cpp`, `plug_routes.json` | Generator, router and tracks of the plug-in ladder |
 | `gen_ladder.py` | Generator for the ladder boards (uses `gen_tiles.py`, and `logo_silk.json` for the logo on the robot) |
 | `board_1_base/` to `board_8_robot_tht/` | The ladder boards, one KiCad project each |
 | `ladder_preview/` | All eight ladder boards together (preview only, not for ordering) |
@@ -323,6 +395,7 @@ Rebuild the boards and run the design check:
 
 ```bash
 python3 gen_ladder.py .
+python3 gen_plug.py .
 for b in board_*/*.kicad_pcb; do kicad-cli pcb drc "$b"; done
 
 python3 gen_tiles.py .
