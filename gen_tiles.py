@@ -4,7 +4,7 @@ micro:bit puzzle tiles generator (KiCad 9, pcbnew API).
 
 Compact version: 1.0 mm boards, outlines cut down to what the parts need.
 
-Tile A "FEU"  : traffic light (3x 5 mm LED, 1206 resistors). L-shaped: a thin
+Tile A "FEU"  : traffic light (3x 5 mm LED, 0805 resistors). L-shaped: a thin
                 strip under the rings and a block for the LEDs. Screws onto the micro:bit's 5 rings
                 with M3 screws + nuts. Red and green share P0 (tri-state trick).
 Tile B "SERVO": SG90 servo screwed into a cut-out + battery input (4xAA, 2.54 mm terminal) + 470 uF cap.
@@ -327,7 +327,7 @@ def build_A(b: Builder):
         b.pad_fp(f"JL{i+1}", BLOCK_X0, y, net, CAST_PAD, CAST_DRILL, castellated=True)
         b.pad_fp(f"JA{i+1}", A_W, y, net, CAST_PAD, CAST_DRILL, castellated=True)
 
-    # ---- LEDs (pad1 = K, pad2 = A at +2.54) and upright 1206 resistors
+    # ---- LEDs (pad1 = K, pad2 = A at +2.54) and upright 0805 resistors
     LX, RX = 40.93, 46.7                     # LED cathode x, resistor x
     rows = [(14.3, "D1", "RED", "", "R1", "220"),
             (20.8, "D2", "YELLOW", "_Yellow", "R2", "220"),
@@ -338,8 +338,8 @@ def build_A(b: Builder):
                               model="LED_D5.0mm" + suffix)
         # pad1 at the top, pad2 at the bottom
         fp[res] = b.footprint("Resistor_SMD",
-                              "R_1206_3216Metric_Pad1.30x1.75mm_HandSolder",
-                              res, RX, y, rot=-90, value=val, model="R_1206_3216Metric")
+                              "R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
+                              res, RX, y, rot=-90, value=val, model="R_0805_2012Metric")
     for ref, n1, n2 in (("D1", "GND", "RED_A"), ("D2", "GND", "YEL_A"),
                         ("D3", "P0", "GRN_A"), ("R1", "P0", "RED_A"),
                         ("R2", "P1", "YEL_A"), ("R3", "3V", "GRN_A")):

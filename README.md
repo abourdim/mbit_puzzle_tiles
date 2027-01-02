@@ -195,7 +195,7 @@ The more compact version: two tiles that sit under the micro:bit in one row.
 
 | Tile | What's on it | Size |
 |---|---|---|
-| **A: FEU / traffic light** | 3× 5 mm LEDs (red, yellow, green) + 1206 resistors. Screws onto the micro:bit's 5 rings with M3 screws. | 51 × 29 mm, L-shaped, about 1.3 g bare |
+| **A: FEU / traffic light** | 3× 5 mm LEDs (red, yellow, green) + 0805 resistors. Screws onto the micro:bit's 5 rings with M3 screws. | 51 × 29 mm, L-shaped, about 1.3 g bare |
 | **B: SERVO** | SG90 servo screwed straight into a cut-out, servo header, 4×AA screw terminal, 470 µF capacitor. | 40 × 19 mm, about 0.8 g bare |
 
 Sizes leave out the knob. The boards are **1.0 mm thick** to keep them light. Weights are calculated from the
@@ -280,8 +280,8 @@ basic.forever(function () {
 | Ref | Part | Qty |
 |---|---|---|
 | D1, D2, D3 | 5 mm LED: red, yellow, green | 3 |
-| R1, R2 | 220 Ω resistor, SMD 1206 | 2 |
-| R3 | 100 Ω resistor, SMD 1206 (green LED) | 1 |
+| R1, R2 | 220 Ω resistor, SMD 0805 | 2 |
+| R3 | 100 Ω resistor, SMD 0805 (green LED) | 1 |
 | C1 | 470 µF / 10 V electrolytic, 6.3 mm wide, 2.5 mm pitch | 1 |
 | J1 | 1×3 pin header, 2.54 mm (SG90 servo) | 1 |
 | J2 | 2-pole screw terminal, 2.54 mm pitch (Phoenix MPT 0,5/2-2,54) | 1 |
