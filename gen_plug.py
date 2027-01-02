@@ -552,8 +552,8 @@ def usb_c6(b, ref, x, y, rot):
 
 
 def top_switch(b, ref, x, y, rot, nets):
-    """SS12D10G5 slide switch (LCSC C7431054, 2 A): lever on top, 3 pins 4.7 mm apart, body
-    12.7 x 6.7 mm. The middle pin is the common one. Centred on (x, y)."""
+    """SS12D10G5 slide switch (LCSC C7431054, 2 A): lever on top, 3 flat pins 0.8 x 1.3 mm, 4.8 mm apart,
+    body 12.7 x 6.7 mm. The middle pin is the common one. Centred on (x, y)."""
     fp = pcbnew.FOOTPRINT(b.board)
     fp.SetReference(ref)
     fp.SetValue("SS12D10G5")
@@ -564,15 +564,16 @@ def top_switch(b, ref, x, y, rot, nets):
     for i, net in enumerate(nets):
         pad = pcbnew.PAD(fp)
         pad.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
-        pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
-        pad.SetSize(VECTOR2I(FromMM(2.2), FromMM(2.2)))
-        pad.SetDrillSize(VECTOR2I(FromMM(1.3), FromMM(1.3)))
+        pad.SetShape(pcbnew.PAD_SHAPE_OVAL)
+        pad.SetSize(VECTOR2I(FromMM(2.0), FromMM(3.2)))
+        pad.SetDrillShape(pcbnew.PAD_DRILL_SHAPE_OBLONG)
+        pad.SetDrillSize(VECTOR2I(FromMM(1.1), FromMM(2.3)))
         pad.SetLayerSet(pad.PTHMask())
         pad.SetNumber(str(i + 1))
         fp.Add(pad)
-        pad.SetPosition(g.P(x + 4.7 * (i - 1), y))
+        pad.SetPosition(g.P(x + 4.8 * (i - 1), y))
         if hasattr(pad, "SetPos0"):
-            pad.SetPos0(VECTOR2I(FromMM(4.7 * (i - 1)), 0))
+            pad.SetPos0(VECTOR2I(FromMM(4.8 * (i - 1)), 0))
         if net:
             pad.SetNet(b.net(net))
     b.board.Add(fp)
@@ -581,6 +582,53 @@ def top_switch(b, ref, x, y, rot, nets):
     c = [(x - w, y - d), (x + w, y - d), (x + w, y + d), (x - w, y + d)]
     for p, q in zip(c, c[1:] + c[:1]):
         b.silk_line(p, q, 0.12)
+
+
+def cell_holder(b, x, y, rot, middle=True):
+    """One place for three 18650 holders, centred on (x, y), pad 1 = +. Fit ONE of them:
+    A  MYOUNG BH-18650-A1AJ006 (C5290175): 75.5 x 21 mm, flat pins 5.1 mm wide, 70 mm apart, in the slots;
+    B  MYOUNG BH-18650-A1BJ033 (C49215505): 78.3 x 20.7 mm, pins 1.5 x 0.4 mm, 72 mm apart, in the small holes;
+    C  the common ABS holder: pins 72.9 mm apart, same small holes, one M3 hole in the middle.
+    B and C sit 3.5 mm further along than A, so that no two holes touch."""
+    a, c = -2.45, 1.05                                           # middle of A, middle of B and C
+    fp = pcbnew.FOOTPRINT(b.board)
+    fp.SetReference("BT1")
+    fp.SetValue("18650 holder A, B or C")
+    fp.Reference().SetVisible(False)
+    fp.Value().SetVisible(False)
+    fp.SetAttributes(pcbnew.FP_THROUGH_HOLE)
+    fp.SetPosition(g.P(x, y))
+    rows = [(n, a + s * 35.0, (3.0, 8.0), (1.3, 6.0), net) for n, s, net in (("1", -1, "BATIN"), ("2", 1, "BM"))]
+    rows += [(n, c + s * 36.2, (3.6, 3.4), (2.2, 1.8), net) for n, s, net in (("1", -1, "BATIN"), ("2", 1, "BM"))]
+    rows += [("", c + u, (3.2, 3.2), (3.2, 3.2), "") for u in ((-27.97, 27.97, 0) if middle else (-27.97, 27.97))]
+    for n, px, size, drill, net in rows:
+        pad = pcbnew.PAD(fp)
+        pad.SetAttribute(pcbnew.PAD_ATTRIB_PTH if n else pcbnew.PAD_ATTRIB_NPTH)
+        pad.SetShape(pcbnew.PAD_SHAPE_OVAL if n else pcbnew.PAD_SHAPE_CIRCLE)
+        pad.SetSize(VECTOR2I(FromMM(size[0]), FromMM(size[1])))
+        if drill[0] != drill[1]:
+            pad.SetDrillShape(pcbnew.PAD_DRILL_SHAPE_OBLONG)
+        pad.SetDrillSize(VECTOR2I(FromMM(drill[0]), FromMM(drill[1])))
+        pad.SetLayerSet(pad.PTHMask() if n else pad.UnplatedHoleMask())
+        pad.SetNumber(n)
+        fp.Add(pad)
+        pad.SetPosition(g.P(x + px, y))
+        if hasattr(pad, "SetPos0"):
+            pad.SetPos0(VECTOR2I(FromMM(px), 0))
+        if net:
+            pad.SetNet(b.net(net))
+    b.board.Add(fp)
+    fp.SetOrientationDegrees(rot)
+    m = pcbnew.FP_3DMODEL()                                      # shown in 3D: a holder like B
+    m.m_Filename = g.KICAD_MODEL % ("Battery", "BatteryHolder_MPD_BH-18650-PC2")
+    m.m_Offset.x = c - 36.0
+    fp.Models().push_back(m)
+    turn = (lambda u, v: (x + u, y + v)) if rot == 0 else (lambda u, v: (x - v, y + u))      # 0 or 270
+    for m, hl, hw in ((a, 37.75, 10.5), (c, 39.15, 10.35)):      # outline of A, outline of B
+        k = [turn(m + u * hl, v * hw) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for p, q in zip(k, k[1:] + k[:1]):
+            b.silk_line(p, q, 0.12)
+    return fp
 
 
 def battery_parts(b, at, i2c=True):
@@ -597,7 +645,7 @@ def battery_parts(b, at, i2c=True):
         x, y, r = (*at[ref], 0)[:3]
         return put0(lib, name, ref, x, y, turn + r, val, nets)
 
-    put("Battery", "BatteryHolder_MPD_BH-18650-PC2", "BT1", 0, "18650", ("BATIN", "BM"))
+    cell_holder(b, *at["BT1"], middle=i2c)
     usb_c6(b, "J1", *at["J1"])
     top_switch(b, "SW1", *at["SW1"], ("", "BAT", "VSYS"))
     u1 = put("Package_SO", "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm_ThermalVias", "U1", 0, "IP5306-I2C", ())
@@ -634,16 +682,16 @@ def battery_parts(b, at, i2c=True):
 
 
 def lipo(b):
-    h, lx, rx = 84.0, 9.7, 41.6                                  # left and right column
+    h, lx, rx = 86.8, 9.7, 41.6                                  # left and right column
     b.outline(h)
     battery_parts(b, {
-        "BT1": (25.4, 8.1, 270), "J1": (8.7, 12.0, 270), "R1": (lx, 18.15), "R2": (lx, 20.2),
+        "BT1": (25.4, 45.5, 270), "J1": (8.7, 12.0, 270), "R1": (lx, 18.15), "R2": (lx, 20.2),
         "SW1": (9.3, 29.7, 270), "C8": (lx, 38.0), "U2": (lx, 41.2), "C9": (lx, 44.4), "D1": (lx, 46.8),
         "R4": (lx, 51.8), "U3": (lx, 55.0), "C7": (lx, 58.2), "R5": (lx, 60.3), "U4": (lx, 63.5), "Q1": (lx, 67.5),
         "J2": (40.75, 11.5), "J3": (43.5, 18.9), "J4": (41.0, 26.4), "C1": (rx, 29.2), "U1": (rx, 33.0), "C3": (rx, 37.2),
         "C4": (rx, 39.2), "L1": (rx, 44.0), "C5": (rx, 48.8), "C6": (rx, 50.8), "R3": (rx, 52.9), "R6": (rx, 54.9),
         "SW2": (38.5, 58.6)})
-    for t, x, y, z in (("+", 21.0, 8.1, 2.5), ("-", 21.0, 72.0, 2.5), ("+", 38.4, 11.5, 1.2), ("-", 38.4, 9.3, 1.2), ("+", 39.4, 19.9, 1.2), ("-", 39.4, 16.3, 1.2),
+    for t, x, y, z in (("+", 20.6, 15.0, 2.5), ("-", 20.6, 70.0, 2.5), ("+", 38.4, 11.5, 1.2), ("-", 38.4, 9.3, 1.2), ("+", 39.4, 19.9, 1.2), ("-", 39.4, 16.3, 1.2),
                        ("5V", 41.0, 24.5, 0.8), ("GND", 43.6, 24.5, 0.8), ("5V ON", 41.75, 56.8, 0.8),
                        ("ONLY 1 CELL", 41.0, 68.6, 0.9)):
         b.text(t, x, y, z, bold=True)
@@ -654,7 +702,7 @@ def lipo(b):
                                ("BATTERY", 1, 5.9, 21.9), ("CHARGE + 5V", 1, 22.6, 64.8)):
         edge, inner = (5.4, 14.6) if not side else (46.6, 36.2)
         b.group(name, edge, inner, y0, y1)
-    b.pin_names(75.7, (BS,))
+    b.pin_names(78.5, (BS,))
     b.logo(25.4, 42.0, 1.3)
     b.text("powered by workshop-diy.org", 25.4, 48.5, 0.8, layer=BS)
     b.text("9 LI-ION", 25.4, 33.0, 1.5, layer=BS, bold=True)
@@ -662,7 +710,7 @@ def lipo(b):
 
 def battery90(b):
     """Board 9 with the cell across: short and wide (80 mm), for a shorter ladder."""
-    h, w = 46.0, 40.0
+    h, w = 46.0, 40.5
     b.seam(0.0, True)
     b.row(0.0, "PinHeader", "JT")
     right = [(21, 0, 0), (21, 5.2, 0.8), (w, 5.2, 2.0), (w, h, 2.0), (21, h, 0)]
@@ -672,13 +720,13 @@ def battery90(b):
     b.row(h, "PinSocket", "JB")
     le, re = CX - w, CX + w                                      # the two side edges
     battery_parts(b, {
-        "BT1": (CX - 36, 15.7), "J1": (le + 3.7, 32.0, 270), "R1": (-3.9, 29.6), "R2": (-3.9, 31.8),
+        "BT1": (CX, 15.7, 0), "J1": (le + 3.7, 32.0, 270), "R1": (-3.9, 29.6), "R2": (-3.9, 31.8),
         "SW1": (-5.2, 41.9, 0), "C8": (2.5, 28.6), "U2": (2.5, 31.8), "C9": (2.5, 35.0), "D1": (2.5, 37.4),
         "U1": (19.0, 31.2), "L1": (28.3, 31.2), "C1": (34.2, 30.4, 90), "C3": (17.0, 35.4), "C4": (21.2, 35.4), "C5": (25.4, 35.4),
         "C6": (29.6, 35.4), "R3": (17.0, 37.7), "R6": (21.2, 37.7), "J4": (16.6, 43.0), "SW2": (28.0, 38.6),
         "R4": (49.8, 29.0), "U3": (49.8, 32.2), "C7": (49.8, 35.4), "R5": (55.0, 29.0), "U4": (55.0, 32.2), "Q1": (55.0, 36.2),
         "J2": (re - 6.25, 32.2), "J3": (re - 3.5, 40.2)})
-    for t, x, y, z in (("+", CX - 30.5, 15.7, 2.5), ("-", CX + 30.5, 15.7, 2.5), ("+", re - 8.6, 32.2, 1.2), ("-", re - 8.6, 30.0, 1.2), ("+", re - 7.0, 41.2, 1.2), ("-", re - 7.0, 37.6, 1.2),
+    for t, x, y, z in (("+", CX - 30.5, 15.7, 2.5), ("-", CX + 24.5, 15.7, 2.5), ("+", re - 8.6, 32.2, 1.2), ("-", re - 8.6, 30.0, 1.2), ("+", re - 7.0, 41.2, 1.2), ("-", re - 7.0, 37.6, 1.2),
                        ("5V", 16.6, 41.1, 0.8), ("GND", 19.3, 41.1, 0.8), ("5V ON", 24.0, 41.1, 0.8),
                        ("ONLY 1 CELL", 52.4, 41.0, 0.8)):
         b.text(t, x, y, z, bold=True)
@@ -703,7 +751,7 @@ def robot_lion(b):
     """Board 8's robot with board 11's battery circuit. The 18650 lies across, behind the wheels; the
     caster sits under it, turned 90 degrees. Motors straight from the cell (3.0 to 4.2 V) behind the
     switch, so the IP5306 can sleep; 3V for the micro:bit from the AP2112K."""
-    h, by, w = 77.6, 50.0, 40.0
+    h, by, w = 77.6, 50.0, 40.5
     le, re = CX - w, CX + w
     b.seam(0.0, True)
     b.row(0.0, "PinHeader", "JT")
@@ -726,10 +774,10 @@ def robot_lion(b):
     for y in (29.5, 69.5):                                       # caster: screw head, spacer
         b.block.append((CX, y, 3.1, 3.1, 3))
     battery_parts(b, {
-        "BT1": (CX - 36, by), "SW1": (-5.2, 64.3, 0), "J1": (-7.9, h - 3.7, 0), "R1": (0.8, 71.6), "R2": (0.8, 74.0),
-        "C8": (17.0, 29.9), "U2": (17.0, 33.1), "C9": (17.0, 36.3), "D1": (17.0, 38.6),
+        "BT1": (CX, by, 0), "SW1": (-5.2, 64.3, 0), "J1": (-7.9, h - 3.7, 0), "R1": (0.8, 71.6), "R2": (0.8, 74.0),
+        "C8": (17.0, 29.9), "U2": (17.0, 33.1), "C9": (17.0, 36.3), "D1": (17.0, 38.4),
         "U1": (34.8, 32.4), "L1": (43.9, 32.4), "C1": (49.7, 32.2, 90), "C3": (32.8, 36.6), "C4": (37.0, 36.6), "C5": (41.2, 36.6),
-        "C6": (45.4, 36.6), "R3": (32.8, 38.8), "R6": (37.0, 38.8), "SW2": (15.9, 62.3), "J4": (31.0, 65.6),
+        "C6": (45.4, 36.6), "R3": (32.8, 38.5), "R6": (37.0, 38.5), "SW2": (15.9, 62.3), "J4": (31.0, 65.6),
         "R4": (49.8, 63.3), "U3": (49.8, 66.5), "C7": (49.8, 69.7), "R5": (55.0, 63.3), "U4": (55.0, 66.5), "Q1": (55.0, 70.5),
         "J2": (re - 6.25, 66.5), "J3": (re - 3.5, 74.5)}, i2c=False)
     put = putter(b)
@@ -758,13 +806,13 @@ def robot_lion(b):
     for n, y in (("SCL", 31.6), ("SDA", 35.6)):
         b.pad_fp(n, 11.6, y, n, 1.8, 0.9)
         b.text(n, 11.6, y + 1.7, 0.8)
-    for t, x, y, z in (("+", CX - 30.5, by, 2.5), ("-", CX + 30.5, by, 2.5), ("+", re - 8.6, 66.5, 1.2), ("-", re - 8.6, 64.3, 1.2),
+    for t, x, y, z in (("+", CX - 30.5, by, 2.5), ("-", CX + 24.5, by, 2.5), ("+", re - 8.6, 66.5, 1.2), ("-", re - 8.6, 64.3, 1.2),
                        ("+", re - 7.0, 75.5, 1.2), ("-", re - 7.0, 71.9, 1.2), ("5V", 31.0, 63.7, 0.8), ("GND", 33.7, 63.7, 0.8),
                        ("5V ON", 19.2, 69.3, 0.8), ("ONLY 1 CELL", 52.2, 74.8, 0.8)):
         b.text(t, x, y, z, bold=True)
     for t, x in (("OFF", -12.6), ("ON", 2.2)):
         b.text(t, x, 64.3, 0.8, bold=True, rot=90)
-    for name, a, c, y0, y1 in (("3.3V", 13.8, 20.4, 28.2, 39.7), ("CHARGE + 5V", 30.0, 51.6, 28.4, 39.9),
+    for name, a, c, y0, y1 in (("3.3V", 13.8, 20.4, 28.2, 39.3), ("CHARGE + 5V", 30.0, 51.6, 28.4, 39.3),
                                ("PROTECTION", 46.9, 57.6, 61.1, 72.9), ("BATTERY", 58.2, re - 0.5, 61.1, 76.9)):
         b.box(name, a, c, y0, y1)
     b.text("USB-C IN", 0.6, 76.3, 0.8, bold=True)

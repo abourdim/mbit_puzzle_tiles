@@ -30,10 +30,10 @@ Three versions:
 | `plug_7_buttons/` | 42 × 39.6 mm | 3.1 g |
 | `plug_8_robot_tht/` (for kids) | 55 × 77 mm | 5.7 g |
 | `plug_8_robot/` (SMD) | 55 × 77 mm | 5.5 g |
-| `plug_9_lipo/`, one 18650 cell | 42 × 84 mm | 6.5 g |
+| `plug_9_lipo/`, one 18650 cell | 42 × 86.8 mm | 6.7 g |
 | `plug_10_neopixel/`, 8 NeoPixels around a pen hole | 42 × 32.6 mm | 2.3 g |
-| `plug_11_battery90/`, board 9 with the cell across | 80 × 46 mm | 6.4 g |
-| `plug_12_robot_lion/`, robot on one 18650 cell | 80 × 78 mm | 8.7 g |
+| `plug_11_battery90/`, board 9 with the cell across | 81 × 46 mm | 6.5 g |
+| `plug_12_robot_lion/`, robot on one 18650 cell | 81 × 78 mm | 8.7 g |
 
 Sizes leave out the puzzle tab and the pins, weights leave out all parts. Order them **1.0 mm thick**, with normal holes.
 
@@ -60,6 +60,10 @@ soldered ladder below. On the joystick board the jumper pads are in the order P0
 Same circuit on all three. The parts sit in outlined groups, one per job.
 
 - **Cell:** one 18650 in its holder, **or** one LiPo on the JST-PH or the screw terminal. Never two at once.
+- **Holder:** the same place takes one of three types. Match the `+` of the holder to the `+` on the board.
+  - A, MYOUNG BH-18650-A1AJ006 (LCSC C5290175): flat pins 70 mm apart, in the two long slots.
+  - B, MYOUNG BH-18650-A1BJ033 (LCSC C49215505): pins 72 mm apart, in the two small holes.
+  - C, the common ABS holder with pins about 72.9 mm apart: the same small holes. Not checked with a real one yet.
 - **Charging:** USB-C, 6 pins. The IP5306-I2C charges at up to about 2 A, so use a good cell of 2000 mAh or more.
   A program can lower the current over I2C (address 0x75): bridge the SCL and SDA jumpers first (board 12 has two solder pads instead). Don't leave it charging alone.
 - **3 V for the ladder:** AP2112K-3.3, then a diode. The switch (SS12D10G5, LCSC C7431054) turns it on and off.
